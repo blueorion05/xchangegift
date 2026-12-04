@@ -1,40 +1,62 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { z } from "zod";
 import { getAdminFirestore } from "../_lib/firebase-admin.js";
 import { createFirestoreExchangeStore } from "../_lib/firestore-store.js";
-import { AppError } from "../_lib/errors.js";
-import { parseRequestBody, requireMethod, respondWithError, sendJson } from "../_lib/http.js";
+import { sendJson, requireMethod, respondWithError } from "../_lib/http.js";
 import { getClientRateLimitKey, takeRateLimit } from "../_lib/rate-limit.js";
-import { hashParticipantToken } from "../_lib/tokens.js";
+import {
+  getParticipantSessionSigningKey,
+  verifyParticipantSessionToken,
+  type ParticipantSessionClaims,
+} from "../_lib/participant-session.js";
 
-const requestSchema = z.object({
-  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-}).strict();
+function readEventId(request: VercelRequest): string | null {
+  const value = request.query.eventId;
+  return typeof value === "string" && /^[A-Za-z0-9_-]{22}$/.test(value) ? value : null;
+}
+
+function readSessionClaims(
+  request: VercelRequest,
+  eventId: string,
+): Map<string, ParticipantSessionClaims> {
+  const header = request.headers.cookie;
+  const prefix = `xg_${eventId}_`;
+  if (typeof header !== "string" || !header.split(";").some((part) => part.trim().startsWith(prefix))) {
+    return new Map();
+  }
+
+  const secret = getParticipantSessionSigningKey();
+  const claimsByParticipant = new Map<string, ParticipantSessionClaims>();
+  for (const part of header.split(";")) {
+    const [name, ...valueParts] = part.trim().split("=");
+    if (!name.startsWith(prefix) || valueParts.length !== 1) continue;
+    const participantId = name.slice(prefix.length);
+    if (!/^[A-Za-z0-9_-]{22}$/.test(participantId)) continue;
+    const claims = verifyParticipantSessionToken(valueParts[0], secret);
+    if (claims && claims.eventId === eventId && claims.participantId === participantId) {
+      claimsByParticipant.set(participantId, claims);
+    }
+  }
+  return claimsByParticipant;
+}
 
 export default async function handler(
   request: VercelRequest,
   response: VercelResponse,
 ): Promise<VercelResponse> {
-  if (!requireMethod(request, response, ["POST"])) return response;
+  if (!requireMethod(request, response, ["GET"])) return response;
+  const eventId = readEventId(request);
+  if (!eventId) return sendJson(response, 404, { error: "This exchange is no longer available." });
 
-  const retryAfter = takeRateLimit(`lookup:${getClientRateLimitKey(request)}`, 300, 60_000);
+  const retryAfter = takeRateLimit(`invite:${eventId}:${getClientRateLimitKey(request)}`, 120, 60_000);
   if (retryAfter !== null) {
     response.setHeader("Retry-After", String(retryAfter));
-    return sendJson(response, 429, { error: "Too many attempts. Wait a little and try again." });
+    return sendJson(response, 429, { error: "Too many requests. Wait a little and try again." });
   }
 
   try {
-    const parsed = requestSchema.safeParse(parseRequestBody(request));
-    if (!parsed.success) throw new AppError("This private link is invalid or unavailable.", 404, "not_found");
-    const tokenHash = hashParticipantToken(parsed.data.token);
-    const tokenRetryAfter = takeRateLimit(`lookup-token:${tokenHash}`, 30, 60_000);
-    if (tokenRetryAfter !== null) {
-      response.setHeader("Retry-After", String(tokenRetryAfter));
-      return sendJson(response, 429, { error: "Too many attempts for this link. Wait a little and try again." });
-    }
     const store = createFirestoreExchangeStore(getAdminFirestore());
-    const context = await store.getParticipantContext(tokenHash);
-    return sendJson(response, 200, context);
+    const event = await store.getParticipantEvent(eventId, readSessionClaims(request, eventId));
+    return sendJson(response, 200, event);
   } catch (error) {
     return respondWithError(response, "draw_lookup", error);
   }

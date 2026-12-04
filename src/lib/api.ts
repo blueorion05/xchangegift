@@ -1,14 +1,21 @@
 import {
   apiErrorSchema as responseErrorSchema,
+  drawSelectionSchema,
+  eventDetailsUpdateSchema,
   type CreateEventRequest,
   type HostEvent,
-  type ParticipantContext,
+  type ParticipantEvent,
+  type ParticipantResultContext,
 } from "../../shared/contracts";
 import {
+  drawStateUpdateSchema,
+  eventInvitationSchema,
   eventCreatedSchema,
   hostEventSchema,
-  participantContextSchema,
-  participantLinkSchema,
+  participantEventSchema,
+  participantResultContextSchema,
+  resetEventSchema,
+  undoDrawRequestSchema,
 } from "../../shared/contracts";
 import { z } from "zod";
 
@@ -108,29 +115,125 @@ export function deleteHostEvent(id: string, idToken: string): Promise<{ deleted:
   });
 }
 
-export function getParticipantLink(
+export function getEventInvitation(
   eventId: string,
-  participantId: string,
   idToken: string,
-): Promise<{ drawLink: string }> {
+): Promise<{ inviteLink: string }> {
   return requestJson(
-    `/api/events/${encodeURIComponent(eventId)}/participants/${encodeURIComponent(participantId)}/link`,
-    participantLinkSchema,
+    `/api/events/${encodeURIComponent(eventId)}/invite`,
+    eventInvitationSchema,
     { method: "GET", headers: authHeaders(idToken) },
   );
 }
 
-export function lookupParticipant(token: string): Promise<ParticipantContext> {
-  return requestJson("/api/draw/lookup", participantContextSchema, {
-    method: "POST",
-    body: JSON.stringify({ token }),
+export function updateHostEvent(
+  eventId: string,
+  update: z.infer<typeof eventDetailsUpdateSchema>,
+  idToken: string,
+): Promise<HostEvent> {
+  return requestJson(`/api/events/${encodeURIComponent(eventId)}`, hostEventSchema, {
+    method: "PATCH",
+    headers: authHeaders(idToken),
+    body: JSON.stringify(update),
   });
 }
 
-export function revealParticipant(token: string): Promise<ParticipantContext> {
-  return requestJson("/api/draw/reveal", participantContextSchema, {
+export function updateHostParticipantName(
+  eventId: string,
+  participantId: string,
+  name: string,
+  idToken: string,
+): Promise<HostEvent> {
+  return requestJson(
+    `/api/events/${encodeURIComponent(eventId)}/participants/${encodeURIComponent(participantId)}`,
+    hostEventSchema,
+    {
+      method: "PATCH",
+      headers: authHeaders(idToken),
+      body: JSON.stringify({ name }),
+    },
+  );
+}
+
+export function undoHostParticipantDraw(
+  eventId: string,
+  participantId: string,
+  idToken: string,
+): Promise<HostEvent> {
+  return requestJson(
+    `/api/events/${encodeURIComponent(eventId)}/participants/${encodeURIComponent(participantId)}/undo`,
+    hostEventSchema,
+    {
+      method: "POST",
+      headers: authHeaders(idToken),
+      body: JSON.stringify({ confirmUndo: true } satisfies z.infer<typeof undoDrawRequestSchema>),
+    },
+  );
+}
+
+export function setHostEventDrawOpen(
+  eventId: string,
+  drawOpen: boolean,
+  idToken: string,
+): Promise<HostEvent> {
+  return requestJson(`/api/events/${encodeURIComponent(eventId)}/draw`, hostEventSchema, {
+    method: "PATCH",
+    headers: authHeaders(idToken),
+    body: JSON.stringify({ drawOpen } satisfies z.infer<typeof drawStateUpdateSchema>),
+  });
+}
+
+export function resetHostEvent(
+  eventId: string,
+  participants: z.infer<typeof resetEventSchema>["participants"],
+  idToken: string,
+): Promise<HostEvent> {
+  return requestJson(`/api/events/${encodeURIComponent(eventId)}/reset`, hostEventSchema, {
     method: "POST",
-    body: JSON.stringify({ token }),
+    headers: authHeaders(idToken),
+    body: JSON.stringify({
+      confirmReset: true,
+      participants,
+    } satisfies z.infer<typeof resetEventSchema>),
+  });
+}
+
+export function getParticipantEvent(eventId: string): Promise<ParticipantEvent> {
+  return requestJson(
+    `/api/draw/lookup?eventId=${encodeURIComponent(eventId)}`,
+    participantEventSchema,
+    { method: "GET" },
+  );
+}
+
+function selectionBody(eventId: string, participantId: string): string {
+  return JSON.stringify(drawSelectionSchema.parse({ eventId, participantId }));
+}
+
+export function startParticipantSession(eventId: string, participantId: string): Promise<{ ready: true }> {
+  return requestJson("/api/draw/session", z.object({ ready: z.literal(true) }), {
+    method: "POST",
+    body: selectionBody(eventId, participantId),
+  });
+}
+
+export function getParticipantResult(
+  eventId: string,
+  participantId: string,
+): Promise<ParticipantResultContext> {
+  const query = new URLSearchParams({ eventId, participantId });
+  return requestJson(`/api/draw/result?${query}`, participantResultContextSchema, {
+    method: "GET",
+  });
+}
+
+export function revealParticipant(
+  eventId: string,
+  participantId: string,
+): Promise<ParticipantResultContext> {
+  return requestJson("/api/draw/reveal", participantResultContextSchema, {
+    method: "POST",
+    body: selectionBody(eventId, participantId),
   });
 }
 

@@ -122,7 +122,16 @@ export const hostEventSchema = giftRulesSchema.extend({
   createdAt: z.string().nullable(),
   participantCount: z.number().int().min(2),
   drawnCount: z.number().int().min(0),
+  drawOpen: z.boolean(),
   participants: z.array(hostParticipantSchema),
+});
+
+export const participantEventSchema = giftRulesSchema.extend({
+  eventId: z.string().min(1),
+  eventName: z.string().min(1),
+  drawOpen: z.boolean(),
+  participants: z.array(hostParticipantSchema),
+  savedParticipantIds: z.array(z.string().min(1)),
 });
 
 export const participantResultSchema = z.object({
@@ -130,13 +139,17 @@ export const participantResultSchema = z.object({
   category: z.string().nullable(),
 });
 
-export const participantContextSchema = z.object({
+export const participantResultContextSchema = z.object({
   eventName: z.string().min(1),
   participantName: z.string().min(1),
   rules: giftRulesSchema,
-  drawn: z.boolean(),
-  result: participantResultSchema.optional(),
+  result: participantResultSchema,
 });
+
+export const drawSelectionSchema = z.object({
+  eventId: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
+  participantId: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
+}).strict();
 
 export const eventCreatedSchema = z.object({
   eventId: z.string().min(1),
@@ -144,8 +157,61 @@ export const eventCreatedSchema = z.object({
   participantCount: z.number().int().min(2),
 });
 
-export const participantLinkSchema = z.object({
-  drawLink: z.string().url(),
+export const eventInvitationSchema = z.object({
+  inviteLink: z.string().url(),
+});
+
+export const eventDetailsUpdateSchema = z.object({
+  name: z.string().trim().min(1, "Enter an event name.").max(80).optional(),
+  exchangeDate: dateOnlySchema.nullable().optional(),
+  budget: z.number().finite().min(0).max(1_000_000).nullable().optional(),
+  instructions: z.string().trim().max(1200).nullable().optional(),
+}).strict().refine((value) => Object.keys(value).length > 0, "Change at least one event detail.");
+
+export const participantNameUpdateSchema = z.object({
+  name: z.string().trim().min(1, "Enter a participant name.").max(60),
+}).strict();
+
+export const drawStateUpdateSchema = z.object({
+  drawOpen: z.boolean(),
+}).strict();
+
+export const undoDrawRequestSchema = z.object({
+  confirmUndo: z.literal(true),
+}).strict();
+
+export const resetEventSchema = z.object({
+  confirmReset: z.literal(true),
+  participants: z.array(z.object({
+    id: z.string().regex(/^[A-Za-z0-9_-]{22}$/).nullable(),
+    name: z.string().trim().min(1).max(60),
+  }).strict()).min(2, "An exchange needs at least two participants.")
+    .max(100, "An exchange can have up to 100 participants."),
+}).strict().superRefine((value, context) => {
+  const names = new Set<string>();
+  const ids = new Set<string>();
+  value.participants.forEach((participant, index) => {
+    const nameKey = normalized(participant.name);
+    if (names.has(nameKey)) {
+      context.addIssue({
+        code: "custom",
+        path: ["participants", index, "name"],
+        message: "Give identical names a distinguishing detail.",
+      });
+    }
+    names.add(nameKey);
+
+    if (participant.id) {
+      if (ids.has(participant.id)) {
+        context.addIssue({
+          code: "custom",
+          path: ["participants", index, "id"],
+          message: "A participant can appear only once.",
+        });
+      }
+      ids.add(participant.id);
+    }
+  });
 });
 
 export const apiErrorSchema = z.object({
@@ -158,5 +224,6 @@ export type CreateEventRequest = z.infer<typeof createEventRequestSchema>;
 export type GiftRules = z.infer<typeof giftRulesSchema>;
 export type HostParticipant = z.infer<typeof hostParticipantSchema>;
 export type HostEvent = z.infer<typeof hostEventSchema>;
-export type ParticipantContext = z.infer<typeof participantContextSchema>;
+export type ParticipantEvent = z.infer<typeof participantEventSchema>;
+export type ParticipantResultContext = z.infer<typeof participantResultContextSchema>;
 export type ParticipantResult = z.infer<typeof participantResultSchema>;

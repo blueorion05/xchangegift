@@ -323,7 +323,7 @@ export function CreateEventPage() {
           </section>
 
           <div className="form-submit">
-            <p className="form-submit__privacy">Each draw link is a private access key. Share it only with its participant.</p>
+            <p className="form-submit__privacy">Everyone uses one invitation. Ask each person to select only their own name.</p>
             <button className="button button--primary button--large" disabled={busy} type="submit">
               Review the draw <span aria-hidden="true">→</span>
             </button>
@@ -333,7 +333,7 @@ export function CreateEventPage() {
         <ConfirmDialog
           busy={busy}
           confirmLabel="Generate secure draw"
-          description={`You’re creating “${pendingEvent?.name ?? "this exchange"}” with ${pendingEvent?.participants.length ?? 0} participants. The recipient assignments will be final, and the participant list can’t be changed after generation. Each guest receives one private link.`}
+          description={`You’re creating “${pendingEvent?.name ?? "this exchange"}” with ${pendingEvent?.participants.length ?? 0} participants. Every recipient will be assigned before anyone draws. Share one invitation link with the group; list changes later require a confirmed full reset.`}
           onClose={() => setConfirmOpen(false)}
           onConfirm={() => void finalizeEvent()}
           open={confirmOpen}

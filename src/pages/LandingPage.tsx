@@ -22,7 +22,7 @@ export function LandingPage() {
               </Link>
               <p className="landing-hero__privacy">
                 <LockKeyhole aria-hidden="true" size={15} />
-                <span>One private link. One recipient. No redrawing.</span>
+                <span>One invitation. One recipient each. No redrawing.</span>
               </p>
             </div>
           </div>
@@ -35,7 +35,7 @@ export function LandingPage() {
         <section aria-label="How the exchange works" className="exchange-rhythm page-width">
           <p>Set the rules</p>
           <span aria-hidden="true" className="exchange-rhythm__thread" />
-          <p>Share each private link</p>
+          <p>Share one invitation</p>
           <span aria-hidden="true" className="exchange-rhythm__thread" />
           <p>Let the surprise unfold</p>
         </section>

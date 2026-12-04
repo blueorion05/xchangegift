@@ -4,32 +4,37 @@ import {
   type Firestore,
 } from "firebase-admin/firestore";
 import {
+  eventDetailsUpdateSchema,
   giftRulesSchema,
   hostEventSchema,
-  participantContextSchema,
+  participantEventSchema,
+  participantResultContextSchema,
+  resetEventSchema,
   currencySchema,
   type GiftRules,
   type HostEvent,
-  type ParticipantContext,
-  type ParticipantResult,
+  type ParticipantEvent,
+  type ParticipantResultContext,
 } from "../../shared/contracts.js";
-import { DataIntegrityError, LimitError, NotFoundError } from "./errors.js";
-import { MAX_ACTIVE_EVENTS, MAX_DAILY_EVENTS } from "./domain.js";
-import { createParticipantResult, markParticipantDrawn } from "./draw-state.js";
+import { ConflictError, DataIntegrityError, LimitError, NotFoundError, ValidationError } from "./errors.js";
+import { assignCategories, createDerangement, createOpaqueId, MAX_ACTIVE_EVENTS, MAX_DAILY_EVENTS } from "./domain.js";
+import { createParticipantResult } from "./draw-state.js";
 import { isEventOwnedBy } from "./authorization.js";
 import {
-  decryptParticipantToken,
-  getTokenEncryptionKey,
-} from "./tokens.js";
+  isParticipantSessionCurrent,
+  type ParticipantSessionClaims,
+} from "./participant-session.js";
 
 const storedParticipantSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   status: z.enum(["pending", "drawn"]),
   drawnAt: z.instanceof(Timestamp).nullable().optional(),
+  sessionVersion: z.number().int().min(0).default(0),
 });
 
 const storedEventSchema = z.object({
+  schemaVersion: z.number().int().min(1).default(1),
   ownerUid: z.string().min(1),
   name: z.string().min(1),
   exchangeDate: z.string().nullable(),
@@ -39,6 +44,8 @@ const storedEventSchema = z.object({
   sharedCategory: z.string().nullable(),
   categories: z.array(z.string()),
   instructions: z.string().nullable(),
+  drawOpen: z.boolean().default(true),
+  drawGeneration: z.number().int().min(1).default(1),
   participants: z.array(storedParticipantSchema).min(2).max(100),
   drawnCount: z.number().int().min(0),
   createdAt: z.instanceof(Timestamp),
@@ -47,13 +54,7 @@ const storedEventSchema = z.object({
 const assignmentSchema = z.object({
   recipientByGiver: z.record(z.string(), z.string()),
   categoryByGiver: z.record(z.string(), z.string()),
-  tokenHashByParticipant: z.record(z.string(), z.string()),
-});
-
-const storedTokenSchema = z.object({
-  eventId: z.string().min(1),
-  participantId: z.string().min(1),
-  encryptedToken: z.string().min(1),
+  tokenHashByParticipant: z.record(z.string(), z.string()).optional(),
 });
 
 const hostStatsSchema = z.object({
@@ -67,10 +68,9 @@ export interface NewParticipant {
   name: string;
 }
 
-export interface NewParticipantToken {
-  hash: string;
-  participantId: string;
-  encryptedToken: string;
+export interface ResetParticipant {
+  id: string | null;
+  name: string;
 }
 
 export interface NewEventRecord {
@@ -81,7 +81,6 @@ export interface NewEventRecord {
   participants: NewParticipant[];
   recipientByGiver: Record<string, string>;
   categoryByGiver: Record<string, string>;
-  tokens: NewParticipantToken[];
 }
 
 interface StoredParticipant {
@@ -89,9 +88,11 @@ interface StoredParticipant {
   name: string;
   status: "pending" | "drawn";
   drawnAt?: Timestamp | null;
+  sessionVersion: number;
 }
 
 interface StoredEvent {
+  schemaVersion: number;
   ownerUid: string;
   name: string;
   exchangeDate: string | null;
@@ -101,6 +102,8 @@ interface StoredEvent {
   sharedCategory: string | null;
   categories: string[];
   instructions: string | null;
+  drawOpen: boolean;
+  drawGeneration: number;
   participants: StoredParticipant[];
   drawnCount: number;
   createdAt: Timestamp;
@@ -109,7 +112,7 @@ interface StoredEvent {
 interface PrivateAssignment {
   recipientByGiver: Record<string, string>;
   categoryByGiver: Record<string, string>;
-  tokenHashByParticipant: Record<string, string>;
+  tokenHashByParticipant?: Record<string, string>;
 }
 
 function parseStoredEvent(value: unknown): StoredEvent {
@@ -144,12 +147,50 @@ function toHostEvent(id: string, event: StoredEvent): HostEvent {
     createdAt: event.createdAt.toDate().toISOString(),
     participantCount: event.participants.length,
     drawnCount: event.drawnCount,
+    drawOpen: event.drawOpen,
     participants: event.participants.map(({ id: participantId, name, status }) => ({
       id: participantId,
       name,
       status,
     })),
   });
+}
+
+function isSessionCurrent(
+  eventId: string,
+  event: StoredEvent,
+  participant: StoredParticipant,
+  claims: ParticipantSessionClaims,
+): boolean {
+  return isParticipantSessionCurrent(
+    claims,
+    eventId,
+    participant.id,
+    event.drawGeneration,
+    participant.sessionVersion,
+  );
+}
+
+function participantResultContext(
+  event: StoredEvent,
+  participant: StoredParticipant,
+  assignment: PrivateAssignment,
+): ParticipantResultContext {
+  return participantResultContextSchema.parse({
+    eventName: event.name,
+    participantName: participant.name,
+    rules: eventRules(event),
+    result: createParticipantResult(
+      event.participants,
+      assignment.recipientByGiver,
+      assignment.categoryByGiver,
+      participant.id,
+    ),
+  });
+}
+
+function normalizedName(name: string): string {
+  return name.normalize("NFKC").trim().toLowerCase();
 }
 
 export class FirestoreExchangeStore {
@@ -160,11 +201,9 @@ export class FirestoreExchangeStore {
     const assignmentReference = this.database.collection("privateAssignments").doc(record.id);
     const statsReference = this.database.collection("hostStats").doc(record.ownerUid);
     const eventCreatedAt = Timestamp.now();
-    const participantTokenHashes: Record<string, string> = {};
-
-    for (const token of record.tokens) participantTokenHashes[token.participantId] = token.hash;
 
     const eventDocument = {
+      schemaVersion: 2,
       ownerUid: record.ownerUid,
       name: record.name,
       exchangeDate: record.rules.exchangeDate,
@@ -174,10 +213,13 @@ export class FirestoreExchangeStore {
       sharedCategory: record.rules.sharedCategory,
       categories: record.rules.categories,
       instructions: record.rules.instructions,
+      drawOpen: true,
+      drawGeneration: 1,
       participants: record.participants.map((participant) => ({
         ...participant,
         status: "pending" as const,
         drawnAt: null,
+        sessionVersion: 0,
       })),
       drawnCount: 0,
       createdAt: eventCreatedAt,
@@ -186,7 +228,6 @@ export class FirestoreExchangeStore {
     const privateAssignment: PrivateAssignment = {
       recipientByGiver: record.recipientByGiver,
       categoryByGiver: record.categoryByGiver,
-      tokenHashByParticipant: participantTokenHashes,
     };
 
     await this.database.runTransaction(async (transaction) => {
@@ -206,14 +247,6 @@ export class FirestoreExchangeStore {
 
       transaction.create(eventReference, eventDocument);
       transaction.create(assignmentReference, privateAssignment);
-      for (const token of record.tokens) {
-        transaction.create(this.database.collection("participantTokens").doc(token.hash), {
-          eventId: record.id,
-          participantId: token.participantId,
-          encryptedToken: token.encryptedToken,
-          createdAt: eventCreatedAt,
-        });
-      }
       transaction.set(
         statsReference,
         {
@@ -277,132 +310,325 @@ export class FirestoreExchangeStore {
     });
   }
 
-  async getParticipantContext(tokenHash: string): Promise<ParticipantContext> {
-    const tokenSnapshot = await this.database.collection("participantTokens").doc(tokenHash).get();
-    if (!tokenSnapshot.exists) throw new NotFoundError();
-    const token = storedTokenSchema.safeParse(tokenSnapshot.data());
-    if (!token.success) throw new DataIntegrityError();
+  async getParticipantEvent(
+    eventId: string,
+    sessionClaims: ReadonlyMap<string, ParticipantSessionClaims>,
+  ): Promise<ParticipantEvent> {
+    const snapshot = await this.database.collection("events").doc(eventId).get();
+    if (!snapshot.exists) throw new NotFoundError();
+    const parsed = storedEventSchema.safeParse(snapshot.data());
+    if (!parsed.success) throw new DataIntegrityError();
+    const event = parsed.data;
+    const savedParticipantIds = event.participants
+      .filter((participant) => {
+        const claims = sessionClaims.get(participant.id);
+        return participant.status === "drawn" &&
+          claims !== undefined &&
+          isSessionCurrent(eventId, event, participant, claims);
+      })
+      .map(({ id }) => id);
 
-    const eventSnapshot = await this.database.collection("events").doc(token.data.eventId).get();
-    if (!eventSnapshot.exists) throw new NotFoundError();
-    const event = storedEventSchema.safeParse(eventSnapshot.data());
-    if (!event.success) throw new DataIntegrityError();
-    const participant = event.data.participants.find((entry) => entry.id === token.data.participantId);
-    if (!participant) throw new NotFoundError();
-
-    let result: ParticipantResult | undefined;
-    if (participant.status === "drawn") {
-      const assignmentSnapshot = await this.database
-        .collection("privateAssignments")
-        .doc(token.data.eventId)
-        .get();
-      if (!assignmentSnapshot.exists) throw new DataIntegrityError();
-      const assignment = parseAssignment(assignmentSnapshot.data());
-      result = createParticipantResult(
-        event.data.participants,
-        assignment.recipientByGiver,
-        assignment.categoryByGiver,
-        participant.id,
-      );
-    }
-
-    return participantContextSchema.parse({
-      eventName: event.data.name,
-      participantName: participant.name,
-      rules: eventRules(event.data),
-      drawn: participant.status === "drawn",
-      ...(result ? { result } : {}),
+    return participantEventSchema.parse({
+      eventId,
+      eventName: event.name,
+      ...eventRules(event),
+      drawOpen: event.drawOpen,
+      participants: event.participants.map(({ id, name, status }) => ({ id, name, status })),
+      savedParticipantIds,
     });
   }
 
-  async revealParticipant(tokenHash: string): Promise<ParticipantContext> {
-    const tokenReference = this.database.collection("participantTokens").doc(tokenHash);
-    return this.database.runTransaction(async (transaction) => {
-      const tokenSnapshot = await transaction.get(tokenReference);
-      if (!tokenSnapshot.exists) throw new NotFoundError();
-      const token = storedTokenSchema.safeParse(tokenSnapshot.data());
-      if (!token.success) throw new DataIntegrityError();
+  async getParticipantSessionState(
+    eventId: string,
+    participantId: string,
+  ): Promise<{ drawGeneration: number; sessionVersion: number }> {
+    const snapshot = await this.database.collection("events").doc(eventId).get();
+    if (!snapshot.exists) throw new NotFoundError();
+    const parsed = storedEventSchema.safeParse(snapshot.data());
+    if (!parsed.success) throw new DataIntegrityError();
+    const event = parsed.data;
+    const participant = event.participants.find((entry) => entry.id === participantId);
+    if (!participant) throw new NotFoundError();
+    if (participant.status === "drawn") {
+      throw new ConflictError("That name has already drawn. Use its saved result in this browser.");
+    }
+    if (!event.drawOpen) {
+      throw new ConflictError("The host has paused new draws for this exchange.");
+    }
+    return {
+      drawGeneration: event.drawGeneration,
+      sessionVersion: participant.sessionVersion,
+    };
+  }
 
-      const eventReference = this.database.collection("events").doc(token.data.eventId);
-      const assignmentReference = this.database.collection("privateAssignments").doc(token.data.eventId);
+  async getParticipantResult(
+    eventId: string,
+    participantId: string,
+    claims: ParticipantSessionClaims,
+  ): Promise<ParticipantResultContext> {
+    const eventReference = this.database.collection("events").doc(eventId);
+    const assignmentReference = this.database.collection("privateAssignments").doc(eventId);
+    return this.database.runTransaction(async (transaction) => {
+      const [eventSnapshot, assignmentSnapshot] = await Promise.all([
+        transaction.get(eventReference),
+        transaction.get(assignmentReference),
+      ]);
+      if (!eventSnapshot.exists || !assignmentSnapshot.exists) throw new NotFoundError();
+      const parsedEvent = storedEventSchema.safeParse(eventSnapshot.data());
+      if (!parsedEvent.success) throw new DataIntegrityError();
+      const event = parsedEvent.data;
+      const participant = event.participants.find((entry) => entry.id === participantId);
+      if (!participant || !isSessionCurrent(eventId, event, participant, claims)) throw new NotFoundError();
+      if (participant.status !== "drawn") {
+        throw new ConflictError("This draw is not complete yet.");
+      }
+      const assignment = parseAssignment(assignmentSnapshot.data());
+      return participantResultContext(event, participant, assignment);
+    });
+  }
+
+  async revealParticipant(
+    eventId: string,
+    participantId: string,
+    claims: ParticipantSessionClaims,
+  ): Promise<ParticipantResultContext> {
+    const eventReference = this.database.collection("events").doc(eventId);
+    const assignmentReference = this.database.collection("privateAssignments").doc(eventId);
+    return this.database.runTransaction(async (transaction) => {
       const [eventSnapshot, assignmentSnapshot] = await Promise.all([
         transaction.get(eventReference),
         transaction.get(assignmentReference),
       ]);
       if (!eventSnapshot.exists || !assignmentSnapshot.exists) throw new NotFoundError();
 
-      const eventResult = storedEventSchema.safeParse(eventSnapshot.data());
-      if (!eventResult.success) throw new DataIntegrityError();
-      const event = eventResult.data;
+      const parsedEvent = storedEventSchema.safeParse(eventSnapshot.data());
+      if (!parsedEvent.success) throw new DataIntegrityError();
+      const event = parsedEvent.data;
+      const participant = event.participants.find((entry) => entry.id === participantId);
+      if (!participant || !isSessionCurrent(eventId, event, participant, claims)) throw new NotFoundError();
       const assignment = parseAssignment(assignmentSnapshot.data());
-      const participantIndex = event.participants.findIndex(
-        (participant) => participant.id === token.data.participantId,
-      );
-      if (participantIndex === -1) throw new NotFoundError();
+      const result = participantResultContext(event, participant, assignment);
 
-      const participant = event.participants[participantIndex];
-      const result = createParticipantResult(
-        event.participants,
-        assignment.recipientByGiver,
-        assignment.categoryByGiver,
-        participant.id,
-      );
-      const transition = markParticipantDrawn(event.participants, event.drawnCount, participant.id);
-      if (transition.changed) {
-        const updatedParticipants = transition.participants.map((entry) =>
-          entry.id === participant.id ? { ...entry, drawnAt: Timestamp.now() } : entry,
-        );
-        transaction.update(eventReference, {
-          participants: updatedParticipants,
-          drawnCount: transition.drawnCount,
-        });
+      if (participant.status === "drawn") return result;
+      if (!event.drawOpen) {
+        throw new ConflictError("The host has paused new draws for this exchange.");
       }
 
-      return participantContextSchema.parse({
-        eventName: event.name,
-        participantName: participant.name,
-        rules: eventRules(event),
-        drawn: true,
-        result,
+      transaction.update(eventReference, {
+        participants: event.participants.map((entry) =>
+          entry.id === participantId
+            ? { ...entry, status: "drawn" as const, drawnAt: Timestamp.now() }
+            : entry,
+        ),
+        drawnCount: event.drawnCount + 1,
       });
+      return result;
     });
   }
 
-  async getParticipantDrawLink(
+  async updateOwnedEvent(
+    eventId: string,
+    ownerUid: string,
+    updates: z.infer<typeof eventDetailsUpdateSchema>,
+  ): Promise<HostEvent | null> {
+    const eventReference = this.database.collection("events").doc(eventId);
+    return this.database.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(eventReference);
+      if (!snapshot.exists) return null;
+      const parsed = storedEventSchema.safeParse(snapshot.data());
+      if (!parsed.success) throw new DataIntegrityError();
+      if (!isEventOwnedBy(parsed.data.ownerUid, ownerUid)) return null;
+      const updated = { ...parsed.data, ...updates };
+      transaction.update(eventReference, updates);
+      return toHostEvent(eventId, updated);
+    });
+  }
+
+  async renameOwnedParticipant(
     eventId: string,
     participantId: string,
     ownerUid: string,
-  ): Promise<string> {
+    name: string,
+  ): Promise<HostEvent | null> {
+    const eventReference = this.database.collection("events").doc(eventId);
+    return this.database.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(eventReference);
+      if (!snapshot.exists) return null;
+      const parsed = storedEventSchema.safeParse(snapshot.data());
+      if (!parsed.success) throw new DataIntegrityError();
+      const event = parsed.data;
+      if (!isEventOwnedBy(event.ownerUid, ownerUid)) return null;
+      const participant = event.participants.find((entry) => entry.id === participantId);
+      if (!participant) return null;
+      const normalized = normalizedName(name);
+      if (event.participants.some((entry) => entry.id !== participantId && normalizedName(entry.name) === normalized)) {
+        throw new ValidationError("Give identical names a distinguishing detail.");
+      }
+      const participants = event.participants.map((entry) =>
+        entry.id === participantId ? { ...entry, name } : entry,
+      );
+      transaction.update(eventReference, { participants });
+      return toHostEvent(eventId, { ...event, participants });
+    });
+  }
+
+  async setOwnedEventDrawOpen(
+    eventId: string,
+    ownerUid: string,
+    drawOpen: boolean,
+  ): Promise<HostEvent | null> {
+    const eventReference = this.database.collection("events").doc(eventId);
+    return this.database.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(eventReference);
+      if (!snapshot.exists) return null;
+      const parsed = storedEventSchema.safeParse(snapshot.data());
+      if (!parsed.success) throw new DataIntegrityError();
+      if (!isEventOwnedBy(parsed.data.ownerUid, ownerUid)) return null;
+      transaction.update(eventReference, { drawOpen });
+      return toHostEvent(eventId, { ...parsed.data, drawOpen });
+    });
+  }
+
+  async undoOwnedParticipantDraw(
+    eventId: string,
+    participantId: string,
+    ownerUid: string,
+  ): Promise<HostEvent | null> {
     const eventReference = this.database.collection("events").doc(eventId);
     const assignmentReference = this.database.collection("privateAssignments").doc(eventId);
-    const [eventSnapshot, assignmentSnapshot] = await Promise.all([
-      eventReference.get(),
-      assignmentReference.get(),
-    ]);
-    if (!eventSnapshot.exists || !assignmentSnapshot.exists) throw new NotFoundError();
+    return this.database.runTransaction(async (transaction) => {
+      const [eventSnapshot, assignmentSnapshot] = await Promise.all([
+        transaction.get(eventReference),
+        transaction.get(assignmentReference),
+      ]);
+      if (!eventSnapshot.exists) return null;
+      if (!assignmentSnapshot.exists) throw new DataIntegrityError();
+      const parsed = storedEventSchema.safeParse(eventSnapshot.data());
+      if (!parsed.success) throw new DataIntegrityError();
+      const event = parsed.data;
+      if (!isEventOwnedBy(event.ownerUid, ownerUid)) return null;
+      const participant = event.participants.find((entry) => entry.id === participantId);
+      if (!participant) return null;
+      if (participant.status !== "drawn") {
+        throw new ConflictError("That participant has no completed draw to undo.");
+      }
 
-    const event = storedEventSchema.safeParse(eventSnapshot.data());
-    if (!event.success) throw new DataIntegrityError();
-    if (!isEventOwnedBy(event.data.ownerUid, ownerUid)) throw new NotFoundError();
-    if (!event.data.participants.some((participant) => participant.id === participantId)) {
-      throw new NotFoundError();
+      const assignment = parseAssignment(assignmentSnapshot.data());
+      const legacyTokenHash = assignment.tokenHashByParticipant?.[participantId];
+      const legacyTokenReference = legacyTokenHash
+        ? this.database.collection("participantTokens").doc(legacyTokenHash)
+        : null;
+      if (legacyTokenReference) await transaction.get(legacyTokenReference);
+
+      const participants = event.participants.map((entry) =>
+        entry.id === participantId
+          ? {
+              ...entry,
+              status: "pending" as const,
+              drawnAt: null,
+              sessionVersion: entry.sessionVersion + 1,
+            }
+          : entry,
+      );
+      transaction.update(eventReference, {
+        participants,
+        drawnCount: event.drawnCount - 1,
+      });
+      if (legacyTokenReference) transaction.delete(legacyTokenReference);
+      return toHostEvent(eventId, { ...event, participants, drawnCount: event.drawnCount - 1 });
+    });
+  }
+
+  async resetOwnedEvent(
+    eventId: string,
+    ownerUid: string,
+    participantsInput: ResetParticipant[],
+  ): Promise<HostEvent | null> {
+    const eventReference = this.database.collection("events").doc(eventId);
+    const assignmentReference = this.database.collection("privateAssignments").doc(eventId);
+    const legacyTokenQuery = this.database.collection("participantTokens").where("eventId", "==", eventId);
+    const parsedInput = resetEventSchema.safeParse({
+      confirmReset: true,
+      participants: participantsInput,
+    });
+    if (!parsedInput.success) {
+      const fieldErrors = parsedInput.error.issues.reduce<Record<string, string>>((errors, issue) => {
+        const field = issue.path[0] === "participants" ? "participants" : "event";
+        errors[field] ??= issue.message;
+        return errors;
+      }, {});
+      throw new ValidationError("Check the participant list and try again.", fieldErrors);
     }
 
-    const assignment = parseAssignment(assignmentSnapshot.data());
-    const tokenHash = assignment.tokenHashByParticipant[participantId];
-    if (!tokenHash) throw new DataIntegrityError();
-    const tokenSnapshot = await this.database.collection("participantTokens").doc(tokenHash).get();
-    if (!tokenSnapshot.exists) throw new DataIntegrityError();
-    const token = storedTokenSchema.safeParse(tokenSnapshot.data());
-    if (
-      !token.success ||
-      token.data.eventId !== eventId ||
-      token.data.participantId !== participantId
-    ) {
-      throw new DataIntegrityError();
-    }
+    return this.database.runTransaction(async (transaction) => {
+      const [eventSnapshot, assignmentSnapshot, legacyTokensSnapshot] = await Promise.all([
+        transaction.get(eventReference),
+        transaction.get(assignmentReference),
+        transaction.get(legacyTokenQuery),
+      ]);
+      if (!eventSnapshot.exists) return null;
+      if (!assignmentSnapshot.exists) throw new DataIntegrityError();
+      const parsed = storedEventSchema.safeParse(eventSnapshot.data());
+      if (!parsed.success) throw new DataIntegrityError();
+      const event = parsed.data;
+      if (!isEventOwnedBy(event.ownerUid, ownerUid)) return null;
+      const oldParticipants = new Map(event.participants.map((participant) => [participant.id, participant]));
+      const participantIds = new Set<string>();
+      const participants = parsedInput.data.participants.map(({ id, name }) => {
+        if (id && !oldParticipants.has(id)) {
+          throw new ValidationError("This participant list is out of date. Reload the exchange and try again.");
+        }
+        let participantId = id;
+        if (!participantId) {
+          do {
+            participantId = createOpaqueId();
+          } while (participantIds.has(participantId));
+        }
+        participantIds.add(participantId);
+        const previous = oldParticipants.get(participantId);
+        return {
+          id: participantId,
+          name,
+          status: "pending" as const,
+          drawnAt: null,
+          sessionVersion: (previous?.sessionVersion ?? 0) + 1,
+        };
+      });
+      const ids = participants.map(({ id }) => id);
+      const recipientByGiver = createDerangement(ids);
+      const categoryByGiver = assignCategories(
+        event.categoryMode,
+        ids,
+        event.sharedCategory ?? undefined,
+        event.categories,
+      );
+      const nextEvent: StoredEvent = {
+        ...event,
+        schemaVersion: 2,
+        drawGeneration: event.drawGeneration + 1,
+        participants,
+        drawnCount: 0,
+      };
 
-    const secret = decryptParticipantToken(token.data.encryptedToken, getTokenEncryptionKey());
+      transaction.update(eventReference, {
+        schemaVersion: nextEvent.schemaVersion,
+        drawGeneration: nextEvent.drawGeneration,
+        participants,
+        drawnCount: 0,
+      });
+      transaction.set(assignmentReference, { recipientByGiver, categoryByGiver });
+      for (const token of legacyTokensSnapshot.docs) transaction.delete(token.ref);
+      return toHostEvent(eventId, nextEvent);
+    });
+  }
+
+  async getOwnedEventInvitation(eventId: string, ownerUid: string): Promise<string | null> {
+    const snapshot = await this.database.collection("events").doc(eventId).get();
+    if (!snapshot.exists) return null;
+    const parsed = storedEventSchema.safeParse(snapshot.data());
+    if (!parsed.success) throw new DataIntegrityError();
+    if (!isEventOwnedBy(parsed.data.ownerUid, ownerUid)) return null;
+
     const configuredOrigin =
       process.env.PUBLIC_APP_URL ??
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
@@ -412,11 +638,10 @@ export class FirestoreExchangeStore {
     } catch {
       throw new DataIntegrityError();
     }
-    if (origin.protocol !== "https:" && origin.hostname !== "localhost") {
+    if (origin.protocol !== "https:" && origin.hostname !== "localhost" && origin.hostname !== "127.0.0.1") {
       throw new DataIntegrityError();
     }
-
-    return `${origin.origin}/draw#${secret}`;
+    return `${origin.origin}/draw/${eventId}`;
   }
 }
 

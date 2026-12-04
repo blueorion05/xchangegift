@@ -12,23 +12,25 @@ React with Vite and TypeScript; Tailwind CSS, Lucide React, Motion, Firebase Aut
 
 ## Users
 
-Hosts organize gift exchanges for family, friends, classrooms, workplaces, and other groups. Participants use a private link to see the person they will give a gift to; they need no account, email, password, or app installation.
+Hosts organize gift exchanges for family, friends, classrooms, workplaces, and other groups. Participants open one shared event invitation, select their own name, confirm, and unwrap their pre-assigned recipient. They need no account, PIN, password, email, or app installation.
 
 ## Product Purpose
 
-XchangeGift replaces drawing names from a box with a simple, private digital gift exchange. Hosts create an event, add participants and optional rules, then share individual draw links. Each participant gets one recipient, revealed privately and only once. Success means the exchange is easy to set up, fair, and safe to share.
+XchangeGift replaces drawing names from a box with a simple, private digital gift exchange. Hosts create an event, add participants and optional rules, then share one invitation link. Participants choose their own names; each receives one server-assigned recipient and can revisit that result in the same browser. Success means the exchange is easy to set up, fair, and safe to share.
 
 ## Positioning
 
-Each participant receives a unique private link to a server-generated, pre-assigned recipient; opening or revisiting the link never creates a new draw.
+Each event has one shared invitation. All assignments are generated securely on the server before participants draw; a signed, persistent browser session protects completed results without participant accounts or access codes.
 
 ## Operating Context
 
-Hosts authenticate, create and manage events, and share participant links through messaging apps. Participants open their link on any device and reveal their existing result. A host may participate only when explicitly added; the host is not added automatically.
+Hosts authenticate, create and manage events, and share the invitation through messaging apps. Participants select their own names, confirm, and explicitly unwrap to commit a draw. This is trust-based: the application cannot verify identity, so participants must not choose someone else’s name. Completed results persist in the claiming browser. A host may participate only when explicitly added; the host is not added automatically.
 
 ## Capabilities and Constraints
 
-Events require a name and at least two participants, support up to 100 participants, and become immutable after generation. Names must have distinguishable display values when duplicated. Date, budget, currency (PHP by default), category, and instructions are optional. Categories may be absent, shared, or randomly selected per giver from a custom list. Assignments use stable participant IDs and a cryptographically secure, unbiased derangement generated server-side. Every participant gives and receives exactly once; a recipient cannot be themselves or repeat. Event creation stores metadata, assignments, and hashed private tokens atomically; draw requests are atomic and idempotent. Host APIs never return assignments. Participant links are bearer access keys: anyone who obtains one can see that participant's result. Server operations verify host identity and ownership, validate inputs, limit abuse, and prevent client access to private assignment data. Private responses are not cached, links are excluded from indexing, and tokens must not leak into logs, analytics, or referrers. Quota and network errors must be handled without enabling paid services. Mobile-first accessibility includes keyboard support, readable contrast, reduced motion, and usable touch targets. Product name and tagline: XchangeGift — “Make giving a surprise.”
+Events require a name and at least two participants, support up to 100 participants, and use stable participant IDs. Hosts may edit event details and correct display names without changing assignments. Adding or removing participants is allowed only through an explicitly confirmed full reset, which regenerates every assignment and revokes all old sessions. Hosts may undo one completed draw; the participant returns to Pending, their session is revoked, and their original recipient and gift category are preserved. Hosts may close or reopen draws without affecting completed results. Deletion requires confirmation.
+
+Date, budget, currency (PHP by default), category, and instructions are optional. Categories may be absent, shared, or randomly selected per giver from a custom list. Assignments use a cryptographically secure, unbiased derangement generated server-side before anyone draws. Every participant gives and receives exactly once; no one draws themselves and no recipient is repeated. Draw claims, undo, and full reset are atomic and idempotent where applicable. Host APIs never return assignments. The shared invitation exposes names and draw status only; participant identity is trust-based. A signed HttpOnly browser session grants access only to that participant’s saved result and is revoked by undo/reset through version checks. Server operations verify host identity and ownership, validate inputs, limit abuse, and deny direct client access to private assignment data. Private responses are not cached, invitation pages are excluded from indexing, and credentials must not leak into logs, analytics, or referrers. Quota and network errors must be handled without enabling paid services. Mobile-first accessibility includes keyboard support, readable contrast, reduced motion, and usable touch targets. Product name and tagline: XchangeGift — “Make giving a surprise.”
 
 ## Brand Commitments
 
@@ -42,7 +44,9 @@ No real customer evidence, testimonials, or product imagery were supplied. Use l
 
 - Make event creation and joining straightforward, with no unnecessary onboarding.
 - Precompute fair assignments securely; never redraw on reveal or revisit.
-- Keep each result private to its participant link and never expose the full draw to hosts.
+- Keep each result private to the participant’s signed browser session and never expose the full draw to hosts.
+- Use one shared event invitation; explain that participants must select only their own name.
+- Keep host management compact, put secondary actions in contextual menus, and explain session revocation before undo or reset.
 - Make optional gift rules and categories clear without forcing them.
 - Remain within free service quotas and never activate paid infrastructure.
 

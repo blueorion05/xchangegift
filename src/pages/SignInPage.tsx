@@ -153,7 +153,7 @@ export function SignInPage() {
         </form>
       </main>
       <footer className="site-footer page-width">
-        <p>Private links are access keys. Only share each link with its participant.</p>
+        <p>Participants choose their own name from one shared invitation. Recipient assignments stay private.</p>
       </footer>
     </div>
   );

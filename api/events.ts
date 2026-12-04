@@ -1,11 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { eventCreatedSchema } from "../shared/contracts.js";
-import { assignCategories, createDerangement, createOpaqueId, createParticipantToken, parseCreateEventInput } from "./_lib/domain.js";
+import { assignCategories, createDerangement, createOpaqueId, parseCreateEventInput } from "./_lib/domain.js";
 import { getAdminFirestore } from "./_lib/firebase-admin.js";
 import { parseRequestBody, requireHostUid, requireMethod, respondWithError, sendJson } from "./_lib/http.js";
 import { createFirestoreExchangeStore } from "./_lib/firestore-store.js";
 import { takeRateLimit } from "./_lib/rate-limit.js";
-import { encryptParticipantToken, getTokenEncryptionKey, hashParticipantToken } from "./_lib/tokens.js";
 
 function enforceLimit(
   key: string,
@@ -64,16 +63,6 @@ export default async function handler(
       input.sharedCategory,
       input.categories,
     );
-    const encryptionKey = getTokenEncryptionKey();
-    const tokens = participants.map((participant) => {
-      const token = createParticipantToken();
-      return {
-        hash: hashParticipantToken(token),
-        participantId: participant.id,
-        encryptedToken: encryptParticipantToken(token, encryptionKey),
-      };
-    });
-
     const eventId = createOpaqueId();
     const rules = {
       exchangeDate: input.exchangeDate ?? null,
@@ -93,7 +82,6 @@ export default async function handler(
       participants,
       recipientByGiver,
       categoryByGiver,
-      tokens,
     });
 
     const result = eventCreatedSchema.parse({

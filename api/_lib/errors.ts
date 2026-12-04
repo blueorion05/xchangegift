@@ -26,8 +26,15 @@ export class ValidationError extends AppError {
 
 export class NotFoundError extends AppError {
   constructor() {
-    super("This exchange or private link is no longer available.", 404, "not_found");
+    super("This exchange is no longer available.", 404, "not_found");
     this.name = "NotFoundError";
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message: string) {
+    super(message, 409, "conflict");
+    this.name = "ConflictError";
   }
 }
 

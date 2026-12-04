@@ -64,7 +64,7 @@ export default function App() {
             }
             path="/host/events/:eventId"
           />
-          <Route element={<ParticipantPage />} path="/draw" />
+          <Route element={<ParticipantPage />} path="/draw/:eventId" />
           <Route element={<NotFoundPage />} path="*" />
         </Routes>
       </Suspense>

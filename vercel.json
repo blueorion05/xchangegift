@@ -5,6 +5,7 @@
   "devCommand": "npm run dev",
   "rewrites": [
     { "source": "/draw", "destination": "/index.html" },
+    { "source": "/draw/:eventId", "destination": "/index.html" },
     { "source": "/host/sign-in", "destination": "/index.html" },
     { "source": "/host/create", "destination": "/index.html" },
     { "source": "/host/events", "destination": "/index.html" },
@@ -26,7 +27,7 @@
       ]
     },
     {
-      "source": "/draw",
+      "source": "/draw/(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
         { "key": "Cache-Control", "value": "no-store" }

@@ -120,7 +120,7 @@ export function HostEventsPage() {
         ) : null}
       </main>
       <footer className="site-footer page-width">
-        <p>Private links are access keys—share each one only with its participant.</p>
+        <p>Each exchange has one invitation link for the whole group.</p>
       </footer>
     </div>
   );

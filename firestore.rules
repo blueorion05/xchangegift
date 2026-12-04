@@ -2,6 +2,8 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // All event and assignment access is mediated by Vercel Functions using the Admin SDK.
+    // Participant browser sessions never grant direct Firestore access.
     match /{document=**} {
       allow read, write: if false;
     }

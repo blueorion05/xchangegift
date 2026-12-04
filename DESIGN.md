@@ -147,7 +147,6 @@ components:
     padding: "11px 13px"
     height: "48px"
 ---
-
 ## Overview
 
 XchangeGift is a friendly, private gift exchange, not a generic event-management dashboard. The visual world borrows from wrapped parcels, handwritten tags, ribbon, and printed greeting cards. Keep host tasks compact and reassuring; reserve the expressive moment for a participant opening their one pre-assigned result.
@@ -180,16 +179,18 @@ Controls use a restrained 9px radius and surfaces 14px. The tag is the one disti
 
 - **Primary button:** deep lavender fill, white label, clear verb, at least 48px high; use a larger 56px version for the landing action.
 - **Form field:** persistent visible label, paper-light fill, 48px minimum height, visible focus ring, and adjacent validation text.
-- **Host event row:** plain, readable list row with event name, progress, and explicit link actions; never render recipient names in host UI.
-- **Participant reveal:** one clear gift-box action that reveals the stored result. The animation is optional presentation; it must not delay the result, change the assignment, or block reduced-motion users.
+- **Host event row:** plain, readable list row with event name, progress, one shared invitation action, and compact contextual management controls; never render recipient names in host UI.
+- **Participant selection:** display every participant and Pending/Drawn status. Disable drawn names unless a valid saved browser session belongs to that participant. Selection and confirmation do not consume the draw.
+- **Participant reveal:** one clear gift-box action that commits the participant's existing server assignment. The animation is optional presentation; it must not delay the result, change the assignment, or block reduced-motion users.
 - **Result tag:** lavender paper, handwritten recipient name, concise secrecy reminder, and an accessible hide/reveal control.
 - **Status and errors:** pair color with clear text and an announced role; explain recovery without exposing private assignment data.
 
 ## Do's and Don'ts
 
 - Do use authored local gift illustrations and reserve the strongest color and motion for the participant reveal.
-- Do show one primary action at a time and explain the irreversible draw before confirmation.
+- Do show one primary action at a time and explain what the participant confirms before unwrap.
 - Do respect `prefers-reduced-motion`, keyboard focus, 200% zoom, and small screens.
-- Do keep participant links private and remind hosts that a link acts as an access key.
+- Do explain that participants must select their own names; identity is trust-based and the shared invitation does not reveal assignments.
+- Do keep result sessions in secure browser cookies and explain when undo or reset revokes them.
 - Don't add stock or AI-generated art, generic gradient heroes, glass effects, excess ornament, or decorative badges.
 - Don't show assignments to hosts, require participant accounts, or imply that opening a link can redraw.
