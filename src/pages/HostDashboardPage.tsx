@@ -241,7 +241,7 @@ export function HostDashboardPage() {
       <PageHeader />
       <main className="workspace page-width">
         <Link className="back-link" to="/host/events">
-          <ArrowLeft aria-hidden="true" size={16} /> All exchanges
+          <ArrowLeft aria-hidden="true" size={16} /> All bunutan
         </Link>
 
         {loading ? <LoadingState label="Opening your bunutan" /> : null}
@@ -262,7 +262,7 @@ export function HostDashboardPage() {
                   {event.budget !== null ? <span>{formatBudget(event.budget, event.currency)} per gift</span> : null}
                   <span>{event.participantCount} {event.participantCount === 1 ? "person" : "people"}</span>
                   <span className={`event-draw-state${event.drawOpen ? "" : " event-draw-state--closed"}`}>
-                    {event.drawOpen ? "Draw open" : "Draw paused"}
+                    {event.drawOpen ? "Bunutan open" : "Draw paused"}
                   </span>
                 </p>
               </div>
@@ -301,7 +301,7 @@ export function HostDashboardPage() {
 
             <section aria-labelledby="progress-title" className="progress-section">
               <div className="progress-section__label">
-                <h2 id="progress-title">Draw progress</h2>
+                <h2 id="progress-title">Bunutan progress</h2>
                 <p>{event.drawnCount} of {event.participantCount} have drawn</p>
               </div>
               <div
