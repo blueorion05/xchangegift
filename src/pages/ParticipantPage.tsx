@@ -114,7 +114,9 @@ export function ParticipantPage() {
       await downloadParticipantResultImage(resultContext);
     } catch (caught) {
       setImageError(
-        apiErrorMessage(caught, "The image could not be saved. Try taking a screenshot instead."),
+        caught instanceof Error
+          ? caught.message
+          : "The image could not be saved. Try taking a screenshot instead.",
       );
     } finally {
       setSavingImage(false);

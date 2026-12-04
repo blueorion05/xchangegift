@@ -136,6 +136,17 @@ describe("ParticipantPage", () => {
     await waitFor(() => expect(downloadParticipantResultImage).toHaveBeenCalledWith(resultContext));
   });
 
+  it("shows a clear error when saving the result image fails", async () => {
+    vi.mocked(getParticipantEvent).mockResolvedValue(drawnEvent);
+    vi.mocked(downloadParticipantResultImage).mockRejectedValueOnce(new Error("Your result image could not be saved."));
+    renderParticipantPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Tap the gift to reveal your saved recipient" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save result image" }));
+
+    expect(await screen.findByText("Your result image could not be saved.")).toBeTruthy();
+  });
+
   it("shows a gift box for a saved participant instead of letting them pick another name", async () => {
     vi.mocked(getParticipantEvent).mockResolvedValue(drawnEvent);
     renderParticipantPage();

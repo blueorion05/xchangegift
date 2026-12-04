@@ -79,43 +79,39 @@ export function createParticipantResultSvg(result: ParticipantResultContext): st
 </svg>`;
 }
 
+export function createParticipantResultSvgDataUrl(result: ParticipantResultContext): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(createParticipantResultSvg(result))}`;
+}
+
 export async function downloadParticipantResultImage(result: ParticipantResultContext): Promise<void> {
-  const sourceUrl = URL.createObjectURL(
-    new Blob([createParticipantResultSvg(result)], { type: "image/svg+xml;charset=utf-8" }),
-  );
+  const image = new Image();
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error("Your result image could not be prepared."));
+    image.src = createParticipantResultSvgDataUrl(result);
+  });
 
-  try {
-    const image = new Image();
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error("Your result image could not be prepared."));
-      image.src = sourceUrl;
-    });
+  const canvas = document.createElement("canvas");
+  canvas.width = imageWidth;
+  canvas.height = imageHeight;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Image saving is not supported in this browser.");
+  context.drawImage(image, 0, 0, imageWidth, imageHeight);
 
-    const canvas = document.createElement("canvas");
-    canvas.width = imageWidth;
-    canvas.height = imageHeight;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Image saving is not supported in this browser.");
-    context.drawImage(image, 0, 0, imageWidth, imageHeight);
+  const png = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Your result image could not be saved."));
+    }, "image/png");
+  });
 
-    const png = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Your result image could not be saved."));
-      }, "image/png");
-    });
-
-    const downloadUrl = URL.createObjectURL(png);
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.download = "bunutan-result.png";
-    link.hidden = true;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
-  } finally {
-    URL.revokeObjectURL(sourceUrl);
-  }
+  const downloadUrl = URL.createObjectURL(png);
+  const link = document.createElement("a");
+  link.href = downloadUrl;
+  link.download = "bunutan-result.png";
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60_000);
 }

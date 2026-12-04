@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ParticipantResultContext } from "../../shared/contracts";
-import { createParticipantResultSvg } from "./result-image";
+import { createParticipantResultSvg, createParticipantResultSvgDataUrl } from "./result-image";
 
 const resultContext: ParticipantResultContext = {
   eventName: "Winter exchange",
@@ -37,5 +37,13 @@ describe("createParticipantResultSvg", () => {
 
     expect(svg).toContain(">Morgan</tspan>");
     expect(svg).not.toContain("class=\"category\"");
+  });
+
+  it("uses a data URL for rendering under the deployed image CSP", () => {
+    const dataUrl = createParticipantResultSvgDataUrl(resultContext);
+
+    expect(dataUrl.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true);
+    expect(decodeURIComponent(dataUrl.slice(dataUrl.indexOf(",") + 1)))
+      .toBe(createParticipantResultSvg(resultContext));
   });
 });
