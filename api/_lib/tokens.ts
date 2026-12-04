@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { ConfigurationError } from "./errors";
+import { ConfigurationError } from "./errors.js";
 
 export function hashParticipantToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");

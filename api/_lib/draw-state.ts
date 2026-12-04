@@ -1,5 +1,5 @@
-import type { ParticipantResult } from "../../shared/contracts";
-import { DataIntegrityError } from "./errors";
+import type { ParticipantResult } from "../../shared/contracts.js";
+import { DataIntegrityError } from "./errors.js";
 
 export interface DrawParticipantState {
   id: string;

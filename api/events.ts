@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { eventCreatedSchema } from "../shared/contracts";
-import { assignCategories, createDerangement, createOpaqueId, createParticipantToken, parseCreateEventInput } from "./_lib/domain";
-import { getAdminFirestore } from "./_lib/firebase-admin";
-import { parseRequestBody, requireHostUid, requireMethod, respondWithError, sendJson } from "./_lib/http";
-import { createFirestoreExchangeStore } from "./_lib/firestore-store";
-import { takeRateLimit } from "./_lib/rate-limit";
-import { encryptParticipantToken, getTokenEncryptionKey, hashParticipantToken } from "./_lib/tokens";
+import { eventCreatedSchema } from "../shared/contracts.js";
+import { assignCategories, createDerangement, createOpaqueId, createParticipantToken, parseCreateEventInput } from "./_lib/domain.js";
+import { getAdminFirestore } from "./_lib/firebase-admin.js";
+import { parseRequestBody, requireHostUid, requireMethod, respondWithError, sendJson } from "./_lib/http.js";
+import { createFirestoreExchangeStore } from "./_lib/firestore-store.js";
+import { takeRateLimit } from "./_lib/rate-limit.js";
+import { encryptParticipantToken, getTokenEncryptionKey, hashParticipantToken } from "./_lib/tokens.js";
 
 function enforceLimit(
   key: string,

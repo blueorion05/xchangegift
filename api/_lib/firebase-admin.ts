@@ -1,7 +1,7 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { ConfigurationError } from "./errors";
+import { ConfigurationError } from "./errors.js";
 
 interface ServiceAccountJson {
   project_id: string;

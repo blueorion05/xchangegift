@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createParticipantResult, markParticipantDrawn, type DrawParticipantState } from "./draw-state";
+import { createParticipantResult, markParticipantDrawn, type DrawParticipantState } from "./draw-state.js";
 
 const participants: DrawParticipantState[] = [
   { id: "one", name: "Taylor", status: "pending" },

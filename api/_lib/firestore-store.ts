@@ -12,15 +12,15 @@ import {
   type HostEvent,
   type ParticipantContext,
   type ParticipantResult,
-} from "../../shared/contracts";
-import { DataIntegrityError, LimitError, NotFoundError } from "./errors";
-import { MAX_ACTIVE_EVENTS, MAX_DAILY_EVENTS } from "./domain";
-import { createParticipantResult, markParticipantDrawn } from "./draw-state";
-import { isEventOwnedBy } from "./authorization";
+} from "../../shared/contracts.js";
+import { DataIntegrityError, LimitError, NotFoundError } from "./errors.js";
+import { MAX_ACTIVE_EVENTS, MAX_DAILY_EVENTS } from "./domain.js";
+import { createParticipantResult, markParticipantDrawn } from "./draw-state.js";
+import { isEventOwnedBy } from "./authorization.js";
 import {
   decryptParticipantToken,
   getTokenEncryptionKey,
-} from "./tokens";
+} from "./tokens.js";
 
 const storedParticipantSchema = z.object({
   id: z.string().min(1),

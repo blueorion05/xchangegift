@@ -1,6 +1,6 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { createEventRequestSchema, type CategoryMode, type CreateEventRequest } from "../../shared/contracts";
-import { ValidationError } from "./errors";
+import { createEventRequestSchema, type CategoryMode, type CreateEventRequest } from "../../shared/contracts.js";
+import { ValidationError } from "./errors.js";
 
 export const MAX_ACTIVE_EVENTS = 25;
 export const MAX_DAILY_EVENTS = 10;

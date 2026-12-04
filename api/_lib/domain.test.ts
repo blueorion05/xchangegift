@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createDerangement, parseCreateEventInput } from "./domain";
+import { createDerangement, parseCreateEventInput } from "./domain.js";
 
 describe("createDerangement", () => {
   it.each([2, 3, 10, 100])("creates a complete derangement for %i participants", (count) => {

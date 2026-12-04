@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { extractBearerToken, isEventOwnedBy, verifyHostToken } from "./authorization";
+import { extractBearerToken, isEventOwnedBy, verifyHostToken } from "./authorization.js";
 
 describe("host authorization", () => {
   it("accepts only a well-formed bearer token", () => {

@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { participantLinkSchema } from "../../../../../shared/contracts";
-import { getAdminFirestore } from "../../../../_lib/firebase-admin";
-import { requireHostUid, requireMethod, respondWithError, sendJson } from "../../../../_lib/http";
-import { createFirestoreExchangeStore } from "../../../../_lib/firestore-store";
-import { takeRateLimit } from "../../../../_lib/rate-limit";
+import { participantLinkSchema } from "../../../../../shared/contracts.js";
+import { getAdminFirestore } from "../../../../_lib/firebase-admin.js";
+import { requireHostUid, requireMethod, respondWithError, sendJson } from "../../../../_lib/http.js";
+import { createFirestoreExchangeStore } from "../../../../_lib/firestore-store.js";
+import { takeRateLimit } from "../../../../_lib/rate-limit.js";
 
 function readParam(value: string | string[] | undefined): string | null {
   return typeof value === "string" && /^[A-Za-z0-9_-]{22}$/.test(value) ? value : null;

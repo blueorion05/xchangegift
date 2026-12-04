@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getAdminFirestore } from "../_lib/firebase-admin";
-import { requireHostUid, requireMethod, respondWithError, sendJson } from "../_lib/http";
-import { NotFoundError } from "../_lib/errors";
-import { createFirestoreExchangeStore } from "../_lib/firestore-store";
-import { takeRateLimit } from "../_lib/rate-limit";
+import { getAdminFirestore } from "../_lib/firebase-admin.js";
+import { requireHostUid, requireMethod, respondWithError, sendJson } from "../_lib/http.js";
+import { NotFoundError } from "../_lib/errors.js";
+import { createFirestoreExchangeStore } from "../_lib/firestore-store.js";
+import { takeRateLimit } from "../_lib/rate-limit.js";
 
 function readEventId(request: VercelRequest): string | null {
   const value = request.query.eventId;

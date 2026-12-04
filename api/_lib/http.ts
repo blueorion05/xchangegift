@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { apiErrorSchema } from "../../shared/contracts";
-import { getAdminAuth } from "./firebase-admin";
-import { AppError, ConfigurationError } from "./errors";
-import { verifyHostToken } from "./authorization";
+import { apiErrorSchema } from "../../shared/contracts.js";
+import { getAdminAuth } from "./firebase-admin.js";
+import { AppError, ConfigurationError } from "./errors.js";
+import { verifyHostToken } from "./authorization.js";
 
 export function setPrivateHeaders(response: VercelResponse): void {
   response.setHeader("Cache-Control", "private, no-store, max-age=0");

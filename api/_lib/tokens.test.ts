@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createParticipantToken } from "./domain";
-import { decryptParticipantToken, encryptParticipantToken, hashParticipantToken } from "./tokens";
+import { createParticipantToken } from "./domain.js";
+import { decryptParticipantToken, encryptParticipantToken, hashParticipantToken } from "./tokens.js";
 
 const encryptionKey = Buffer.alloc(32, 7).toString("base64");
 

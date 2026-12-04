@@ -1,11 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { getAdminFirestore } from "../_lib/firebase-admin";
-import { createFirestoreExchangeStore } from "../_lib/firestore-store";
-import { AppError } from "../_lib/errors";
-import { parseRequestBody, requireMethod, respondWithError, sendJson } from "../_lib/http";
-import { getClientRateLimitKey, takeRateLimit } from "../_lib/rate-limit";
-import { hashParticipantToken } from "../_lib/tokens";
+import { getAdminFirestore } from "../_lib/firebase-admin.js";
+import { createFirestoreExchangeStore } from "../_lib/firestore-store.js";
+import { AppError } from "../_lib/errors.js";
+import { parseRequestBody, requireMethod, respondWithError, sendJson } from "../_lib/http.js";
+import { getClientRateLimitKey, takeRateLimit } from "../_lib/rate-limit.js";
+import { hashParticipantToken } from "../_lib/tokens.js";
 
 const requestSchema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
