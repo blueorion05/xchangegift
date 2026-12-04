@@ -327,7 +327,7 @@ export function CreateEventPage() {
           <div className="form-submit">
             <p className="form-submit__privacy">Everyone uses one invitation. Ask each person to select only their own name.</p>
             <button className="button button--primary button--large" disabled={busy} type="submit">
-              Review the bunot <span aria-hidden="true">→</span>
+              Review the bunutan <span aria-hidden="true">→</span>
             </button>
           </div>
         </form>

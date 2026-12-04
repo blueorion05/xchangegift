@@ -75,7 +75,7 @@ export function createParticipantResultSvg(result: ParticipantResultContext): st
   <text class="soft" x="600" y="${secretY}" text-anchor="middle" font-size="27">Keep it a secret until the event.</text>
   <text class="soft" x="600" y="${eventY}" text-anchor="middle" font-size="24">${renderLines(eventLines, 600, 32)}</text>
   <text class="ink" x="600" y="${brandY}" text-anchor="middle" font-size="30" font-weight="700">Bunutan</text>
-  <text class="soft" x="600" y="${creditY}" text-anchor="middle" font-size="22">made with love by ProjectOrion</text>
+  <text class="soft" x="600" y="${creditY}" text-anchor="middle" font-size="22">app made with love by ProjectOrion</text>
 </svg>`;
 }
 

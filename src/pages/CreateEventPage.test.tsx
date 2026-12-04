@@ -30,7 +30,7 @@ describe("CreateEventPage", () => {
   it("uses matching controls and layout for single and bulk participant entry", () => {
     renderCreateEventPage();
 
-    expect(screen.getByText("made with love by ProjectOrion")).toBeTruthy();
+    expect(screen.getByText("app made with love by ProjectOrion")).toBeTruthy();
 
     const addPersonButton = screen.getByRole("button", { name: "Add person" });
     const addMultipleButton = screen.getByRole("button", { name: "Add multiple people" });
