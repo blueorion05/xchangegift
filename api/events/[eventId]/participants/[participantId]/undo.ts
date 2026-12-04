@@ -29,7 +29,7 @@ export default async function handler(
 
   try {
     const parsed = undoDrawRequestSchema.safeParse(parseRequestBody(request));
-    if (!parsed.success) throw new ValidationError("Confirm that you want to undo this draw.");
+    if (!parsed.success) throw new ValidationError("Confirm that you want to undo this bunot.");
     const event = await createFirestoreExchangeStore(getAdminFirestore())
       .undoOwnedParticipantDraw(eventId, participantId, ownerUid);
     if (!event) throw new NotFoundError();

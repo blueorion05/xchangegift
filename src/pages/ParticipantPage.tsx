@@ -134,7 +134,7 @@ export function ParticipantPage() {
           setResultContext(null);
           setStep("choose");
           setNotFound(false);
-          setError("The exchange changed before your draw was saved. Please choose your name again.");
+          setError("The exchange changed before your bunot was saved. Please choose your name again.");
         } catch (refreshError) {
           if (refreshError instanceof ApiError && refreshError.status === 404) {
             setNotFound(true);
@@ -346,7 +346,7 @@ export function ParticipantPage() {
         ) : null}
       </main>
       <footer className="site-footer page-width">
-        <p>One assignment per person. The unwrap reveals the draw already made.</p>
+        <p>One assignment per person. The unwrap reveals the bunot already made.</p>
       </footer>
     </div>
   );

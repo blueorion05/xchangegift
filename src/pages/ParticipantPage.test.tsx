@@ -97,7 +97,7 @@ describe("ParticipantPage", () => {
     vi.clearAllMocks();
   });
 
-  it("does not consume a draw when choosing or confirming a name", async () => {
+  it("does not consume a bunot when choosing or confirming a name", async () => {
     renderParticipantPage();
     fireEvent.click(await screen.findByRole("button", { name: /Avery.*Pending/ }));
 
@@ -151,7 +151,7 @@ describe("ParticipantPage", () => {
     expect(screen.getByRole("button", { name: /Avery.*Pending/ }).hasAttribute("disabled")).toBe(true);
   });
 
-  it("refreshes the invitation when a reset invalidates an in-flight draw session", async () => {
+  it("refreshes the invitation when a reset invalidates an in-flight bunutan session", async () => {
     vi.mocked(revealParticipant).mockRejectedValueOnce(new ApiError("This exchange is no longer available.", 404));
     renderParticipantPage();
 
@@ -160,7 +160,7 @@ describe("ParticipantPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Yes, this is me" }));
     fireEvent.click(screen.getByRole("button", { name: "Unwrap the gift for Avery" }));
 
-    expect(await screen.findByText(/The exchange changed before your draw was saved/)).toBeTruthy();
+    expect(await screen.findByText(/The exchange changed before your bunot was saved/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Join Winter exchange." })).toBeTruthy();
     expect(getParticipantEvent).toHaveBeenCalledTimes(2);
   });

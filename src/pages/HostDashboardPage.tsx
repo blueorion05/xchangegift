@@ -338,7 +338,7 @@ export function HostDashboardPage() {
                       <div className="context-menu__items">
                         <button onClick={(clickEvent) => { closeContextMenu(clickEvent); setEditParticipant(participant); }} type="button">Edit name</button>
                         {participant.status === "drawn" ? (
-                          <button onClick={(clickEvent) => { closeContextMenu(clickEvent); setUndoParticipant(participant); }} type="button">Undo draw</button>
+                          <button onClick={(clickEvent) => { closeContextMenu(clickEvent); setUndoParticipant(participant); }} type="button">Undo bunot</button>
                         ) : null}
                       </div>
                     </details>
@@ -354,7 +354,7 @@ export function HostDashboardPage() {
 
             <p className="privacy-callout">
               <Share2 aria-hidden="true" size={16} />
-              <span>The invitation shows the names and draw status. Participants choose their own name; the app can’t verify identity. Recipient assignments are never shown to you.</span>
+              <span>The invitation shows the names and bunot status. Participants choose their own name; the app can’t verify identity. Recipient assignments are never shown to you.</span>
             </p>
           </>
         ) : null}
@@ -389,13 +389,13 @@ export function HostDashboardPage() {
       />
       <ConfirmDialog
         busy={mutating}
-        confirmLabel="Undo draw"
+        confirmLabel="Undo bunot"
         destructive
-        description={`Undo ${undoParticipant?.name ?? "this participant"}’s draw? They will return to Pending and all previous browser sessions for this participant will be revoked. Their original recipient and gift category will stay assigned.`}
+        description={`Undo ${undoParticipant?.name ?? "this participant"}’s bunot? They will return to Pending and all previous browser sessions for this participant will be revoked. Their original recipient and gift category will stay assigned.`}
         onClose={() => setUndoParticipant(null)}
         onConfirm={() => void undoDraw()}
         open={Boolean(undoParticipant)}
-        title="Undo this draw?"
+        title="Undo this bunot?"
       />
       <ConfirmDialog
         busy={mutating}

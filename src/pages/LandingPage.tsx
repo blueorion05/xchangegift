@@ -13,7 +13,7 @@ export function LandingPage() {
           <div className="landing-hero__copy">
             <h1 id="landing-title">Make giving<br className="desktop-break" /> a surprise.</h1>
             <p className="landing-hero__intro">
-              A thoughtful little draw for friends, family, classmates, and teams.
+              A thoughtful little bunutan for friends, family, classmates, and teams.
             </p>
             <div className="landing-hero__actions">
               <Link className="button button--primary button--large" to="/host/sign-in?returnTo=%2Fhost%2Fcreate">
@@ -49,7 +49,7 @@ export function LandingPage() {
       </main>
       <footer className="site-footer page-width">
         <Brand compact />
-        <p>Keep the draw kind. Keep the result secret.</p>
+        <p>Keep the bunutan kind. Keep the result secret.</p>
       </footer>
     </div>
   );

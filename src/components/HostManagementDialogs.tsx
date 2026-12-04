@@ -198,7 +198,7 @@ export function ResetDrawsDialog({ open, busy, event, onClose, onReset }: ResetD
       ref={dialog.dialogRef}
     >
       <form onSubmit={submit}>
-        <h2 id="reset-draws-title">Reset every draw?</h2>
+        <h2 id="reset-draws-title">Reset every bunot?</h2>
         <p id="reset-draws-description">
           Every assignment will be replaced, all saved browser sessions will be revoked, and everyone will return to Pending. The invitation link stays the same. Edit the list only here; changes also require this full reset.
         </p>

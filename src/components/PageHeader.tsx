@@ -25,7 +25,7 @@ export function PageHeader() {
         <nav aria-label="Main navigation" className="site-nav">
           {user ? (
             <>
-              <Link className="site-nav__link" to="/host/events">My exchanges</Link>
+              <Link className="site-nav__link" to="/host/events">My Ganaps</Link>
               <button className="quiet-button" onClick={handleSignOut} type="button">
                 <LogOut aria-hidden="true" size={16} />
                 <span>Sign out</span>

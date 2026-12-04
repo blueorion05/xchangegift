@@ -97,7 +97,7 @@ export function CreateEventPage() {
     if (!result.success) {
       const validationErrors = firstValidationErrors(result.error.issues);
       setErrors(validationErrors);
-      setRequestError("A few details need your attention before the draw can be made.");
+      setRequestError("A few details need your attention before the bunot can be made.");
       return;
     }
 
@@ -118,7 +118,7 @@ export function CreateEventPage() {
       if (error instanceof ApiError && error.fieldErrors) {
         setErrors(error.fieldErrors);
       }
-      setRequestError(apiErrorMessage(error, "The exchange could not be saved. Your draw was not created."));
+      setRequestError(apiErrorMessage(error, "The exchange could not be saved. Your bunot was not created."));
     } finally {
       setBusy(false);
     }
@@ -325,19 +325,19 @@ export function CreateEventPage() {
           <div className="form-submit">
             <p className="form-submit__privacy">Everyone uses one invitation. Ask each person to select only their own name.</p>
             <button className="button button--primary button--large" disabled={busy} type="submit">
-              Review the draw <span aria-hidden="true">→</span>
+              Review the bunot <span aria-hidden="true">→</span>
             </button>
           </div>
         </form>
 
         <ConfirmDialog
           busy={busy}
-          confirmLabel="Generate secure draw"
+          confirmLabel="Generate secure bunutan"
           description={`You’re creating “${pendingEvent?.name ?? "this exchange"}” with ${pendingEvent?.participants.length ?? 0} participants. Every recipient will be assigned before anyone draws. Share one invitation link with the group; list changes later require a confirmed full reset.`}
           onClose={() => setConfirmOpen(false)}
           onConfirm={() => void finalizeEvent()}
           open={confirmOpen}
-          title="Ready to make the draw?"
+          title="Ready to make the bunutan?"
         />
       </main>
       <footer className="site-footer page-width">

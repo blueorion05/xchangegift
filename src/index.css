@@ -142,7 +142,9 @@ html {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--paper);
   color: var(--ink);
   font-size: var(--type-body);
@@ -234,6 +236,7 @@ p {
 .app-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   flex-direction: column;
 }
 
@@ -868,7 +871,13 @@ p {
 }
 
 .confirm-dialog {
-  width: min(100% - 32px, 510px);
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 32px), 510px);
+  max-height: min(84vh, 780px);
+  max-height: min(84dvh, 780px);
+  margin: auto;
+  overflow-y: auto;
   padding: clamp(22px, 5vw, 34px);
   border: 1px solid var(--line);
   border-radius: var(--radius-surface);
@@ -1728,8 +1737,7 @@ button.participant-choice:disabled {
 }
 
 .management-dialog {
-  max-height: min(84vh, 780px);
-  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .management-dialog form {

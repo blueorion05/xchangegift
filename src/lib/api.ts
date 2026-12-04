@@ -60,6 +60,13 @@ async function requestJson<T>(
   try {
     body = await response.json();
   } catch {
+    const contentType = response.headers.get("content-type") ?? "";
+    if (import.meta.env.DEV && path.startsWith("/api/") && /javascript/i.test(contentType)) {
+      throw new ApiError(
+        "Vite is serving the frontend without API routes. Run `vercel dev` and open its URL (usually http://localhost:3000).",
+        502,
+      );
+    }
     throw new ApiError("The service returned an unreadable response. Please try again.", 502);
   }
 

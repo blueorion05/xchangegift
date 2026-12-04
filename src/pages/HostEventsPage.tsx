@@ -29,7 +29,7 @@ export function HostEventsPage() {
         }
       })
       .catch((caught: unknown) => {
-        if (active) setError(apiErrorMessage(caught, "Your exchanges could not be loaded. Try again."));
+        if (active) setError(apiErrorMessage(caught, "Your Ganaps could not be loaded. Try again."));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -47,7 +47,7 @@ export function HostEventsPage() {
       const { events: nextEvents } = await fetchEvents();
       setEvents(nextEvents);
     } catch (caught) {
-      setError(apiErrorMessage(caught, "Your exchanges could not be loaded. Try again."));
+      setError(apiErrorMessage(caught, "Your Ganaps could not be loaded. Try again."));
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ export function HostEventsPage() {
       <main className="workspace page-width">
         <div className="workspace__heading workspace__heading--actions">
           <div>
-            <h1>Your exchanges.</h1>
+            <h1>Your Ganaps.</h1>
             <p>Every table you’ve set, gathered in one place.</p>
           </div>
           <Link className="button button--primary" to="/host/create">
@@ -86,7 +86,7 @@ export function HostEventsPage() {
           <section className="empty-state" aria-labelledby="empty-events-title">
             <div className="empty-state__tag" aria-hidden="true">A blank tag</div>
             <h2 id="empty-events-title">Your first exchange is waiting.</h2>
-            <p>Choose the people, set any gift rules, and we’ll make one fair draw for everyone.</p>
+            <p>Choose the people, set any gift rules, and we’ll make one fair bunot for everyone.</p>
             <Link className="button button--primary" to="/host/create">
               Create an exchange <ArrowRight aria-hidden="true" size={17} />
             </Link>
