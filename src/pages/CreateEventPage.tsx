@@ -291,7 +291,7 @@ export function CreateEventPage() {
                   aria-invalid={Boolean(errors.participants)}
                   maxLength={6200}
                   onChange={(event) => setPastedNames(event.target.value)}
-                  placeholder={"One name per line\nAvery\nJordan\nSam"}
+                  placeholder={"One name per line\nJhudiel\nFaith\nJai"}
                   rows={3}
                   value={pastedNames}
                 />
