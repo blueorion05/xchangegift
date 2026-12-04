@@ -149,7 +149,7 @@ export function SignInPage() {
               {mode === "sign-in" ? "Create an account" : "Sign in"}
             </button>
           </p>
-          <Link className="text-link auth-form__back" to="/">Back to XchangeGift</Link>
+          <Link className="text-link auth-form__back" to="/">Back to Bunutan</Link>
         </form>
       </main>
       <footer className="site-footer page-width">

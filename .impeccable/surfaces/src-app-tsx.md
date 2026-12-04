@@ -6,7 +6,7 @@ related_targets: ["src/pages/ParticipantPage.tsx","src/pages/HostDashboard.tsx",
 ---
 ## Surface
 
-XchangeGift web application; Operate. Hosts create and manage gift exchanges; participants privately reveal their existing recipient through one shared invitation. The landing page introduces the service and leads directly to event creation. Success is a fair, understandable exchange with no participant account or redraw.
+Bunutan web application; Operate. Hosts create and manage gift exchanges; participants privately reveal their existing recipient through one shared invitation. The landing page introduces the service and leads directly to event creation. Success is a fair, understandable exchange with no participant account or redraw.
 
 ## Direction contract
 

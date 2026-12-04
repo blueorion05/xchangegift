@@ -1,13 +1,12 @@
-import { Gift } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link aria-label="XchangeGift home" className={`brand${compact ? " brand--compact" : ""}`} to="/">
+    <Link aria-label="Bunutan home" className={`brand${compact ? " brand--compact" : ""}`} to="/">
       <span className="brand__mark" aria-hidden="true">
-        <Gift size={19} strokeWidth={1.7} />
+        <img alt="" src="/Smiling%20Gift%20Box%20Icon.png" />
       </span>
-      <span className="brand__wordmark">XchangeGift</span>
+      <span className="brand__wordmark">Bunutan</span>
     </Link>
   );
 }

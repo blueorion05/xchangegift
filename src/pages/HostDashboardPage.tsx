@@ -146,11 +146,11 @@ export function HostDashboardPage() {
     setNotice(null);
     try {
       const inviteLink = await getInviteLink();
-      const invitation = `Join ${event.name} on XchangeGift. Open the link, choose your own name, and unwrap to see your recipient. Keep it a secret.`;
+      const invitation = `Join ${event.name} on Bunutan. Open the link, choose your own name, and unwrap to see your recipient. Keep it a secret.`;
       if (navigator.share) {
         try {
           await navigator.share({
-            title: `${event.name} · XchangeGift`,
+            title: `${event.name} · Bunutan`,
             text: invitation,
             url: inviteLink,
           });

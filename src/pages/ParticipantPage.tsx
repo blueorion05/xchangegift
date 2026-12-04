@@ -165,7 +165,7 @@ export function ParticipantPage() {
             <p>
               The link may be incorrect, or the host may have deleted the exchange. Ask the host to check the invitation.
             </p>
-            <Link className="button button--secondary" to="/">Back to XchangeGift</Link>
+            <Link className="button button--secondary" to="/">Back to Bunutan</Link>
           </section>
         ) : null}
 
@@ -271,7 +271,7 @@ export function ParticipantPage() {
                   <section aria-labelledby="confirm-selection-title" className="participant-confirm">
                     <h2 id="confirm-selection-title">Is this you?</h2>
                     <p>
-                      You’re continuing as <strong>{selectedParticipant.name}</strong>. Your recipient is already fixed. XchangeGift can’t verify who you are, so please choose only your own name.
+                      You’re continuing as <strong>{selectedParticipant.name}</strong>. Your recipient is already fixed. Bunutan can’t verify who you are, so please choose only your own name.
                     </p>
                     <div className="participant-confirm__actions">
                       <button className="button button--secondary" onClick={() => setStep("choose")} type="button">Choose another name</button>

@@ -1,8 +1,8 @@
-# XchangeGift
+# Bunutan
 
 **Make giving a surprise.**
 
-XchangeGift organizes gift exchanges with one shared invitation per event. Participants choose their own name, confirm, then unwrap to see their pre-assigned recipient. No participant account, PIN, password, email, or installation is required.
+Bunutan organizes gift exchanges with one shared invitation per event. Participants choose their own name, confirm, then unwrap to see their pre-assigned recipient. No participant account, PIN, password, email, or installation is required.
 
 ## What it includes
 
@@ -14,7 +14,7 @@ XchangeGift organizes gift exchanges with one shared invitation per event. Parti
 - Responsive participant experience with a hide/reveal control and reduced-motion support.
 - Firestore rules that deny all direct client reads and writes; private operations run through Vercel Functions.
 
-The invitation shows event details, names, and draw status. This is a trust-based flow: XchangeGift cannot verify who selected a name, so participants must choose only their own name. A completed result is available only in the browser that claimed it; the shared invitation does not reveal assignments. Hosts never receive recipient assignments from management APIs.
+The invitation shows event details, names, and draw status. This is a trust-based flow: Bunutan cannot verify who selected a name, so participants must choose only their own name. A completed result is available only in the browser that claimed it; the shared invitation does not reveal assignments. Hosts never receive recipient assignments from management APIs.
 
 ## Technology
 
@@ -81,7 +81,7 @@ If the directory is not already a Git repository, initialize it, create a privat
 ```sh
 git init
 git add .
-git commit -m "Initial XchangeGift release"
+git commit -m "Initial Bunutan release"
 git branch -M main
 git remote add origin https://github.com/YOUR-ACCOUNT/xchangegift.git
 git push -u origin main
