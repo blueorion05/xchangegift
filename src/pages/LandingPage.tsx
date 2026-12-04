@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Brand } from "../components/Brand";
 import { GiftArtwork } from "../components/GiftArtwork";
 import { PageHeader } from "../components/PageHeader";
+import { SiteFooter } from "../components/SiteFooter";
 
 export function LandingPage() {
   return (
@@ -17,7 +18,7 @@ export function LandingPage() {
             </p>
             <div className="landing-hero__actions">
               <Link className="button button--primary button--large" to="/host/sign-in?returnTo=%2Fhost%2Fcreate">
-                <span>Create an Exchange Gift</span>
+                <span>Create a Bunutan</span>
                 <ArrowRight aria-hidden="true" size={18} />
               </Link>
               <p className="landing-hero__privacy">
@@ -41,16 +42,16 @@ export function LandingPage() {
         </section>
 
         <section className="landing-note page-width">
-          <p>For family dinners, classroom parties, office gatherings, and every little reason to give.</p>
+          <p>For BS, family dinners, classroom parties, office gatherings, and every little reason to give.</p>
           <Link className="text-link" to="/host/sign-in?returnTo=%2Fhost%2Fcreate">
-            Start an exchange <ArrowRight aria-hidden="true" size={16} />
+            Start a bunutan <ArrowRight aria-hidden="true" size={16} />
           </Link>
         </section>
       </main>
-      <footer className="site-footer page-width">
+      <SiteFooter>
         <Brand compact />
         <p>Keep the bunutan kind. Keep the result secret.</p>
-      </footer>
+      </SiteFooter>
     </div>
   );
 }

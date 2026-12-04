@@ -16,7 +16,7 @@ OWN-WORLD: Build a small printed-gift-paper system from the user's gift-wrap, ta
 
 STORY: A host creates the rules, verifies the participant list, confirms the draw, and shares one event invitation. A participant chooses their own name, confirms without consuming the draw, unwraps the fixed recipient, and can hide or re-show the result from a persistent browser session. Hosts manage names, event details, draw access, undo, and full reset from compact contextual controls; recipient assignments remain private.
 
-FIRST VIEWPORT: On the landing route, a compact wordmark and host sign-in sit above “Make giving a surprise.” and one clear Create an Exchange Gift action. Beside it on desktop, and immediately below on mobile, a locally drawn wrapped parcel holds a blank tag; the participant route uses that same tag as the one-hand reveal control.
+FIRST VIEWPORT: On the landing route, a compact wordmark and host sign-in sit above “Make giving a surprise.” and one clear Create a Bunutan action. Beside it on desktop, and immediately below on mobile, a locally drawn wrapped parcel holds a blank tag; the participant route uses that same tag as the one-hand reveal control.
 
 FORM: seed: none (pinned) — “gift wrapping, handwritten gift tags, ribbons, and printed greeting cards”; “Reserve the strongest visual expression for the participant's gift reveal experience.”
 

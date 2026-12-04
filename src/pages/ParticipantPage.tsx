@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { Download, EyeOff, LockKeyhole } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { ParticipantEvent, ParticipantResultContext } from "../../shared/contracts";
@@ -7,7 +7,9 @@ import { GiftArtwork } from "../components/GiftArtwork";
 import { LoadingState } from "../components/LoadingState";
 import { PageHeader } from "../components/PageHeader";
 import { RuleSummary } from "../components/RuleSummary";
+import { SiteFooter } from "../components/SiteFooter";
 import { ApiError, apiErrorMessage, getParticipantEvent, getParticipantResult, revealParticipant, startParticipantSession } from "../lib/api";
+import { downloadParticipantResultImage } from "../lib/result-image";
 
 type ParticipantStep = "choose" | "confirm" | "unwrap" | "result";
 
@@ -21,6 +23,8 @@ export function ParticipantPage() {
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [showResult, setShowResult] = useState(true);
+  const [savingImage, setSavingImage] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -34,6 +38,31 @@ export function ParticipantPage() {
           setNotFound(false);
           setError(null);
         }
+        if (active && nextEvent.savedParticipantIds.length === 1) {
+          const participantId = nextEvent.savedParticipantIds[0];
+          setSelectedParticipantId(participantId);
+          setStep("result");
+          setShowResult(false);
+          return getParticipantResult(nextEvent.eventId, participantId)
+            .then((savedResult) => {
+              if (active) setResultContext(savedResult);
+            })
+            .catch((caught: unknown) => {
+              if (!active) return;
+              if (caught instanceof ApiError && caught.status === 404) {
+                setEvent((current) => current
+                  ? {
+                      ...current,
+                      savedParticipantIds: current.savedParticipantIds.filter((id) => id !== participantId),
+                    }
+                  : current);
+                setSelectedParticipantId(null);
+                setStep("choose");
+              } else {
+                setError(apiErrorMessage(caught, "Your saved result could not be opened. Tap the gift to try again."));
+              }
+            });
+        }
       })
       .catch((caught: unknown) => {
         if (active) {
@@ -42,7 +71,7 @@ export function ParticipantPage() {
           setError(
             missing
               ? null
-              : apiErrorMessage(caught, "The exchange could not be reached. Check your connection and try again."),
+              : apiErrorMessage(caught, "The bunutan could not be reached. Check your connection and try again."),
           );
         }
       })
@@ -77,6 +106,21 @@ export function ParticipantPage() {
     setResultContext(null);
   }
 
+  async function saveResultImage() {
+    if (!resultContext || savingImage) return;
+    setSavingImage(true);
+    setImageError(null);
+    try {
+      await downloadParticipantResultImage(resultContext);
+    } catch (caught) {
+      setImageError(
+        apiErrorMessage(caught, "The image could not be saved. Try taking a screenshot instead."),
+      );
+    } finally {
+      setSavingImage(false);
+    }
+  }
+
   async function openSavedResult() {
     if (!event || !selectedParticipant || !savedResult || working) return;
     setWorking(true);
@@ -95,6 +139,8 @@ export function ParticipantPage() {
               savedParticipantIds: current.savedParticipantIds.filter((id) => id !== selectedParticipant.id),
             }
           : current);
+        setSelectedParticipantId(null);
+        setStep("choose");
       }
     } finally {
       setWorking(false);
@@ -134,13 +180,13 @@ export function ParticipantPage() {
           setResultContext(null);
           setStep("choose");
           setNotFound(false);
-          setError("The exchange changed before your bunot was saved. Please choose your name again.");
+          setError("The bunutan changed before your bunot was saved. Please choose your name again.");
         } catch (refreshError) {
           if (refreshError instanceof ApiError && refreshError.status === 404) {
             setNotFound(true);
             setError(null);
           } else {
-            setError(apiErrorMessage(refreshError, "The exchange changed, but we couldn’t refresh it. Please try again."));
+            setError(apiErrorMessage(refreshError, "The bunutan changed, but we couldn’t refresh it. Please try again."));
           }
         }
       }
@@ -211,7 +257,7 @@ export function ParticipantPage() {
 
             {error ? <div className="notice notice--error" role="alert">{error}</div> : null}
 
-            {!resultContext ? (
+            {!resultContext && !(selectedParticipant && savedResult) ? (
               <>
                 <section aria-labelledby="participant-list-title" className="participant-roster">
                   <div className="participant-roster__heading">
@@ -296,6 +342,22 @@ export function ParticipantPage() {
               </>
             ) : null}
 
+            {!resultContext && selectedParticipant && savedResult ? (
+              <motion.button
+                aria-label="Tap the gift to reveal your saved recipient"
+                className="gift-reveal gift-reveal--saved"
+                disabled={working}
+                onClick={() => void openSavedResult()}
+                type="button"
+                whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+              >
+                <GiftArtwork />
+                <span className="gift-reveal__label">
+                  {working ? "Opening your saved result…" : "Tap the gift to see your person again"}
+                </span>
+              </motion.button>
+            ) : null}
+
             {result ? (
               showResult ? (
                 <motion.section
@@ -313,13 +375,32 @@ export function ParticipantPage() {
                   </button>
                 </motion.section>
               ) : (
-                <div className="result-hidden" aria-live="polite">
-                  <p>Your result is tucked away.</p>
-                  <button className="button button--secondary" onClick={() => setShowResult(true)} type="button">
-                    <Eye aria-hidden="true" size={17} /> Show result again
-                  </button>
-                </div>
+                <motion.button
+                  aria-label="Tap the gift to reveal your saved recipient"
+                  className="gift-reveal gift-reveal--saved"
+                  onClick={() => setShowResult(true)}
+                  type="button"
+                  whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+                >
+                  <GiftArtwork />
+                  <span className="gift-reveal__label">Tap the gift to see your person again</span>
+                </motion.button>
               )
+            ) : null}
+
+            {result && showResult ? (
+              <div className="result-tag__actions">
+                <button
+                  className="button button--secondary result-tag__save"
+                  disabled={savingImage}
+                  onClick={() => void saveResultImage()}
+                  type="button"
+                >
+                  <Download aria-hidden="true" size={17} />
+                  {savingImage ? "Saving image…" : "Save result image"}
+                </button>
+                {imageError ? <p className="result-tag__save-error" role="alert">{imageError}</p> : null}
+              </div>
             ) : null}
 
             {resultContext ? (
@@ -340,14 +421,16 @@ export function ParticipantPage() {
 
             <p className="participant-private-note">
               <LockKeyhole aria-hidden="true" size={15} />
-              Choose your own name. Your saved result is available only in this browser.
+              {resultContext
+                ? "Your saved result stays in this browser. Tuck it away or return to the gift anytime."
+                : "Choose your own name. Your saved result is available only in this browser."}
             </p>
           </section>
         ) : null}
       </main>
-      <footer className="site-footer page-width">
+      <SiteFooter>
         <p>One assignment per person. The unwrap reveals the bunot already made.</p>
-      </footer>
+      </SiteFooter>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { HostEvent } from "../../shared/contracts";
 import { LoadingState } from "../components/LoadingState";
 import { PageHeader } from "../components/PageHeader";
+import { SiteFooter } from "../components/SiteFooter";
 import { useAuth } from "../auth/AuthContext";
 import { apiErrorMessage, getHostEvents } from "../lib/api";
 import { formatExchangeDate } from "../lib/format";
@@ -15,7 +16,7 @@ export function HostEventsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchEvents = useCallback(async () => {
-    if (!user) throw new Error("Sign in again to view your exchanges.");
+    if (!user) throw new Error("Sign in again to view your bunutan.");
     return getHostEvents(await user.getIdToken());
   }, [user]);
 
@@ -64,11 +65,11 @@ export function HostEventsPage() {
           </div>
           <Link className="button button--primary" to="/host/create">
             <Plus aria-hidden="true" size={18} />
-            <span>New exchange</span>
+            <span>New bunutan</span>
           </Link>
         </div>
 
-        {loading ? <LoadingState label="Gathering your exchanges" /> : null}
+        {loading ? <LoadingState label="Gathering your bunutan" /> : null}
         {error ? (
           <div className="notice notice--error" role="alert">
             <span>{error}</span>
@@ -85,10 +86,10 @@ export function HostEventsPage() {
         {!loading && !error && !events.length ? (
           <section className="empty-state" aria-labelledby="empty-events-title">
             <div className="empty-state__tag" aria-hidden="true">A blank tag</div>
-            <h2 id="empty-events-title">Your first exchange is waiting.</h2>
-            <p>Choose the people, set any gift rules, and we’ll make one fair bunot for everyone.</p>
+            <h2 id="empty-events-title">Your first bunutan is waiting.</h2>
+            <p>Choose the people, set any gift rules, and we’ll make one fair bunutan for everyone.</p>
             <Link className="button button--primary" to="/host/create">
-              Create an exchange <ArrowRight aria-hidden="true" size={17} />
+              Create a bunutan <ArrowRight aria-hidden="true" size={17} />
             </Link>
           </section>
         ) : null}
@@ -119,9 +120,9 @@ export function HostEventsPage() {
           </ul>
         ) : null}
       </main>
-      <footer className="site-footer page-width">
-        <p>Each exchange has one invitation link for the whole group.</p>
-      </footer>
+      <SiteFooter>
+        <p>Each bunutan has one invitation link for the whole group.</p>
+      </SiteFooter>
     </div>
   );
 }

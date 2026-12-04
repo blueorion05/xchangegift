@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { LoadingState } from "../components/LoadingState";
 import { PageHeader } from "../components/PageHeader";
+import { SiteFooter } from "../components/SiteFooter";
 import { useAuth } from "../auth/AuthContext";
 
 function authMessage(error: unknown): string {
@@ -81,7 +82,7 @@ export function SignInPage() {
           <h1>{mode === "sign-in" ? "Welcome back." : "A little space to host."}</h1>
           <p>
             {mode === "sign-in"
-              ? "Sign in to find your exchanges and the links you’ve shared."
+              ? "Sign in to find your bunutan and the links you’ve shared."
               : "Create a host account to set up and manage your gift exchanges."}
           </p>
           <p className="quiet-copy">Participants never need an account or email address.</p>
@@ -152,9 +153,9 @@ export function SignInPage() {
           <Link className="text-link auth-form__back" to="/">Back to Bunutan</Link>
         </form>
       </main>
-      <footer className="site-footer page-width">
+      <SiteFooter>
         <p>Participants choose their own name from one shared invitation. Recipient assignments stay private.</p>
-      </footer>
+      </SiteFooter>
     </div>
   );
 }

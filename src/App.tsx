@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { MotionConfig } from "motion/react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { LoadingState } from "./components/LoadingState";
+import { SiteFooter } from "./components/SiteFooter";
 import { useAuth } from "./auth/AuthContext";
 
 const CreateEventPage = lazy(() => import("./pages/CreateEventPage").then(({ CreateEventPage }) => ({ default: CreateEventPage })));
@@ -25,11 +26,14 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function NotFoundPage() {
   return (
-    <main className="not-found page-width">
-      <h1>That page isn’t here.</h1>
-      <p>Let’s get you back to the exchange.</p>
-      <Link className="button button--primary" to="/">Back to Bunutan</Link>
-    </main>
+    <>
+      <main className="not-found page-width">
+        <h1>That page isn’t here.</h1>
+        <p>Let’s get you back to the exchange.</p>
+        <Link className="button button--primary" to="/">Back to Bunutan</Link>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 

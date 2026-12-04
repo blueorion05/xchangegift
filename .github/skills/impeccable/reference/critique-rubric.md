@@ -351,7 +351,7 @@ Test the interface through the eyes of 5 distinct user archetypes. Each persona 
 
 ---
 
-#### 2. Confused First-Timer: "Jordan"
+#### 2. Confused First-Timer: "Faith"
 
 **Profile**: Never used this type of product. Needs guidance at every step. Will abandon rather than figure it out.
 
@@ -378,7 +378,7 @@ Test the interface through the eyes of 5 distinct user archetypes. Each persona 
 
 ---
 
-#### 3. Accessibility-Dependent User: "Sam"
+#### 3. Accessibility-Dependent User: "Jai"
 
 **Profile**: Uses screen reader (VoiceOver/NVDA), keyboard-only navigation. May have low vision, motor impairment, or cognitive differences.
 
@@ -466,12 +466,12 @@ Choose personas based on the interface type:
 
 | Interface Type | Primary Personas | Why |
 |---------------|-----------------|-----|
-| Landing page / marketing | Jordan, Riley, Casey | First impressions, trust, mobile |
-| Dashboard / admin | Alex, Sam | Power users, accessibility |
-| E-commerce / checkout | Casey, Riley, Jordan | Mobile, edge cases, clarity |
-| Onboarding flow | Jordan, Casey | Confusion, interruption |
-| Data-heavy / analytics | Alex, Sam | Efficiency, keyboard nav |
-| Form-heavy / wizard | Jordan, Sam, Casey | Clarity, accessibility, mobile |
+| Landing page / marketing | Faith, Riley, Casey | First impressions, trust, mobile |
+| Dashboard / admin | Alex, Jai | Power users, accessibility |
+| E-commerce / checkout | Casey, Riley, Faith | Mobile, edge cases, clarity |
+| Onboarding flow | Faith, Casey | Confusion, interruption |
+| Data-heavy / analytics | Alex, Jai | Efficiency, keyboard nav |
+| Form-heavy / wizard | Faith, Jai, Casey | Clarity, accessibility, mobile |
 
 ---
 

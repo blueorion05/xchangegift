@@ -3,8 +3,8 @@ import { createParticipantResult, markParticipantDrawn, type DrawParticipantStat
 
 const participants: DrawParticipantState[] = [
   { id: "one", name: "Taylor", status: "pending" },
-  { id: "two", name: "Taylor (Sam)", status: "pending" },
-  { id: "three", name: "Jordan", status: "pending" },
+  { id: "two", name: "Taylor (Jai)", status: "pending" },
+  { id: "three", name: "Faith", status: "pending" },
 ];
 
 describe("markParticipantDrawn", () => {
@@ -29,7 +29,7 @@ describe("createParticipantResult", () => {
         { one: "Something handmade" },
         "one",
       ),
-    ).toEqual({ recipientName: "Taylor (Sam)", category: "Something handmade" });
+    ).toEqual({ recipientName: "Taylor (Jai)", category: "Something handmade" });
   });
 
   it("rejects missing or self-assignment data", () => {

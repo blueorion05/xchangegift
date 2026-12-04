@@ -118,7 +118,7 @@ At the time of this documentation pass, Firebase Spark lists Cloud Firestore's f
 
 ### Existing events
 
-Events created by the earlier individual-link version can still be managed. Participants who already drew before this update do not yet have a browser session; to move such an exchange to the shared invitation flow, the host must intentionally confirm a full reset. That replaces assignments and returns everyone to Pending. Do not reset an active exchange unless the group agrees to redraw.
+Events created by the earlier individual-link version can still be managed. Participants who already drew before this update do not yet have a browser session; to move such a bunutan to the shared invitation flow, the host must intentionally confirm a full reset. That replaces assignments and returns everyone to Pending. Do not reset an active exchange unless the group agrees to redraw.
 
 ## Commands and tests
 

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { createEventRequestSchema, type CategoryMode, type CreateEventRequest } from "../../shared/contracts";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageHeader } from "../components/PageHeader";
+import { SiteFooter } from "../components/SiteFooter";
 import { useAuth } from "../auth/AuthContext";
 import { ApiError, apiErrorMessage, createHostEvent } from "../lib/api";
 
@@ -118,7 +119,7 @@ export function CreateEventPage() {
       if (error instanceof ApiError && error.fieldErrors) {
         setErrors(error.fieldErrors);
       }
-      setRequestError(apiErrorMessage(error, "The exchange could not be saved. Your bunot was not created."));
+      setRequestError(apiErrorMessage(error, "The bunutan could not be saved. Your bunot was not created."));
     } finally {
       setBusy(false);
     }
@@ -131,7 +132,7 @@ export function CreateEventPage() {
         <div className="workspace__heading">
           <div>
             <h1>Set the table.</h1>
-            <p>Add the people and any little rules for your exchange.</p>
+            <p>Add the people and any little rules for your bunutan.</p>
           </div>
           <p className="handwritten-note">You can join too—just add your own name.</p>
         </div>
@@ -141,7 +142,7 @@ export function CreateEventPage() {
         <form className="event-form" onSubmit={reviewEvent}>
           <section aria-labelledby="event-details-title" className="form-section">
             <div className="form-section__heading">
-              <h2 id="event-details-title">The exchange</h2>
+              <h2 id="event-details-title">The bunutan</h2>
               <p>Start with the details everyone needs.</p>
             </div>
             <label className="field">
@@ -282,7 +283,7 @@ export function CreateEventPage() {
               </button>
             </div>
 
-            <div className="paste-list">
+            <div className="participant-add-row">
               <label className="field">
                 <span>Or paste a list</span>
                 <textarea
@@ -295,8 +296,9 @@ export function CreateEventPage() {
                   value={pastedNames}
                 />
               </label>
-              <button className="text-button paste-list__action" disabled={!pastedNames.trim()} onClick={addPastedNames} type="button">
-                Add names from list
+              <button className="button button--secondary participant-add-row__button" disabled={!pastedNames.trim()} onClick={addPastedNames} type="button">
+                <Plus aria-hidden="true" size={17} />
+                <span>Add multiple people</span>
               </button>
             </div>
 
@@ -340,9 +342,9 @@ export function CreateEventPage() {
           title="Ready to make the bunutan?"
         />
       </main>
-      <footer className="site-footer page-width">
+      <SiteFooter>
         <p>One name each way. No one draws themselves.</p>
-      </footer>
+      </SiteFooter>
     </div>
   );
 }

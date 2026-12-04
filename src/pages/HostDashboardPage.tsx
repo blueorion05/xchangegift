@@ -11,6 +11,7 @@ import {
 import { LoadingState } from "../components/LoadingState";
 import { PageHeader } from "../components/PageHeader";
 import { RuleSummary } from "../components/RuleSummary";
+import { SiteFooter } from "../components/SiteFooter";
 import { useAuth } from "../auth/AuthContext";
 import {
   apiErrorMessage,
@@ -102,7 +103,7 @@ export function HostDashboardPage() {
       setNotice(successMessage);
       return true;
     } catch (caught) {
-      setPageError(apiErrorMessage(caught, "The exchange could not be updated. Try again."));
+      setPageError(apiErrorMessage(caught, "The bunutan could not be updated. Try again."));
       return false;
     } finally {
       setMutating(false);
@@ -229,7 +230,7 @@ export function HostDashboardPage() {
       navigate("/host/events", { replace: true });
     } catch (caught) {
       setConfirmDelete(false);
-      setPageError(apiErrorMessage(caught, "The exchange could not be deleted. Try again."));
+      setPageError(apiErrorMessage(caught, "The bunutan could not be deleted. Try again."));
     } finally {
       setMutating(false);
     }
@@ -243,7 +244,7 @@ export function HostDashboardPage() {
           <ArrowLeft aria-hidden="true" size={16} /> All exchanges
         </Link>
 
-        {loading ? <LoadingState label="Opening your exchange" /> : null}
+        {loading ? <LoadingState label="Opening your bunutan" /> : null}
         {pageError ? (
           <div className="notice notice--error" role="alert">
             <span>{pageError}</span>
@@ -359,9 +360,9 @@ export function HostDashboardPage() {
           </>
         ) : null}
       </main>
-      <footer className="site-footer page-width">
+      <SiteFooter>
         <p>Share one invitation with the group. Participants keep their results in their own browser.</p>
-      </footer>
+      </SiteFooter>
 
       <EventDetailsDialog
         busy={mutating}

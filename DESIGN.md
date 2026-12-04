@@ -149,7 +149,7 @@ components:
 ---
 ## Overview
 
-Bunutan is a friendly, private gift exchange, not a generic event-management dashboard. The visual world borrows from wrapped parcels, handwritten tags, ribbon, and printed greeting cards. Keep host tasks compact and reassuring; reserve the expressive moment for a participant opening their one pre-assigned result.
+Bunutan is a friendly, private bunutan, not a generic event-management dashboard. The visual world borrows from wrapped parcels, handwritten tags, ribbon, and printed greeting cards. Keep host tasks compact and reassuring; reserve the expressive moment for a participant opening their one pre-assigned result.
 
 ## Colors
 

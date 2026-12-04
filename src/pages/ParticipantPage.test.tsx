@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ParticipantEvent, ParticipantResultContext } from "../../shared/contracts";
 import { AuthProvider } from "../auth/AuthProvider";
 import { ApiError, getParticipantEvent, getParticipantResult, revealParticipant, startParticipantSession } from "../lib/api";
+import { downloadParticipantResultImage } from "../lib/result-image";
 import { ParticipantPage } from "./ParticipantPage";
 
 vi.mock("../lib/api", () => {
@@ -27,6 +28,10 @@ vi.mock("../lib/api", () => {
   };
 });
 
+vi.mock("../lib/result-image", () => ({
+  downloadParticipantResultImage: vi.fn(),
+}));
+
 const eventId = "e".repeat(22);
 const averyId = "a".repeat(22);
 const jordanId = "j".repeat(22);
@@ -43,8 +48,8 @@ const pendingEvent: ParticipantEvent = {
   instructions: null,
   drawOpen: true,
   participants: [
-    { id: averyId, name: "Avery", status: "pending" },
-    { id: jordanId, name: "Jordan", status: "pending" },
+    { id: averyId, name: "Jhudiel", status: "pending" },
+    { id: jordanId, name: "Faith", status: "pending" },
   ],
   savedParticipantIds: [],
 };
@@ -52,15 +57,15 @@ const pendingEvent: ParticipantEvent = {
 const drawnEvent: ParticipantEvent = {
   ...pendingEvent,
   participants: [
-    { id: averyId, name: "Avery", status: "drawn" },
-    { id: jordanId, name: "Jordan", status: "drawn" },
+    { id: averyId, name: "Jhudiel", status: "drawn" },
+    { id: jordanId, name: "Faith", status: "drawn" },
   ],
   savedParticipantIds: [averyId],
 };
 
 const resultContext: ParticipantResultContext = {
   eventName: "Winter exchange",
-  participantName: "Avery",
+  participantName: "Jhudiel",
   rules: {
     exchangeDate: null,
     budget: null,
@@ -99,7 +104,7 @@ describe("ParticipantPage", () => {
 
   it("does not consume a bunot when choosing or confirming a name", async () => {
     renderParticipantPage();
-    fireEvent.click(await screen.findByRole("button", { name: /Avery.*Pending/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Jhudiel.*Pending/ }));
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm selection" }));
     fireEvent.click(screen.getByRole("button", { name: "Choose another name" }));
@@ -110,36 +115,37 @@ describe("ParticipantPage", () => {
 
   it("commits only on unwrap and lets participants hide and re-show the saved result", async () => {
     renderParticipantPage();
-    fireEvent.click(await screen.findByRole("button", { name: /Avery.*Pending/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Jhudiel.*Pending/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm selection" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, this is me" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Unwrap the gift for Avery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Unwrap the gift for Jhudiel" }));
 
     expect(await screen.findByText("Morgan")).toBeTruthy();
     expect(startParticipantSession).toHaveBeenCalledWith(eventId, averyId);
     expect(revealParticipant).toHaveBeenCalledWith(eventId, averyId);
 
     fireEvent.click(screen.getByRole("button", { name: /hide result/i }));
-    expect(await screen.findByText("Your result is tucked away.")).toBeTruthy();
+    const savedGift = await screen.findByRole("button", { name: "Tap the gift to reveal your saved recipient" });
     await waitFor(() => expect(screen.queryByText("Morgan")).toBeNull());
-    fireEvent.click(screen.getByRole("button", { name: /show result again/i }));
+    fireEvent.click(savedGift);
     expect(screen.getByText("Morgan")).toBeTruthy();
     expect(revealParticipant).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save result image" }));
+    await waitFor(() => expect(downloadParticipantResultImage).toHaveBeenCalledWith(resultContext));
   });
 
-  it("restores a completed participant’s saved result without redrawing", async () => {
+  it("shows a gift box for a saved participant instead of letting them pick another name", async () => {
     vi.mocked(getParticipantEvent).mockResolvedValue(drawnEvent);
     renderParticipantPage();
 
-    const unavailableParticipant = await screen.findByRole("button", { name: /Jordan.*Drawn/ });
-    expect(unavailableParticipant.hasAttribute("disabled")).toBe(true);
-    fireEvent.click(await screen.findByRole("button", { name: /Avery.*Your saved result/ }));
-    fireEvent.click(screen.getByRole("button", { name: "View my saved result" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Tap the gift to reveal your saved recipient" }));
 
     expect(await screen.findByText("Morgan")).toBeTruthy();
     expect(getParticipantResult).toHaveBeenCalledWith(eventId, averyId);
     expect(revealParticipant).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Faith/ })).toBeNull();
   });
 
   it("keeps new draws unavailable while the host has paused the exchange", async () => {
@@ -148,19 +154,19 @@ describe("ParticipantPage", () => {
 
     const notice = await screen.findByText(/The host has paused new draws/);
     expect(notice.textContent?.toLowerCase()).toContain("paused new draws");
-    expect(screen.getByRole("button", { name: /Avery.*Pending/ }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: /Jhudiel.*Pending/ }).hasAttribute("disabled")).toBe(true);
   });
 
   it("refreshes the invitation when a reset invalidates an in-flight bunutan session", async () => {
     vi.mocked(revealParticipant).mockRejectedValueOnce(new ApiError("This exchange is no longer available.", 404));
     renderParticipantPage();
 
-    fireEvent.click(await screen.findByRole("button", { name: /Avery.*Pending/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Jhudiel.*Pending/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm selection" }));
     fireEvent.click(screen.getByRole("button", { name: "Yes, this is me" }));
-    fireEvent.click(screen.getByRole("button", { name: "Unwrap the gift for Avery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Unwrap the gift for Jhudiel" }));
 
-    expect(await screen.findByText(/The exchange changed before your bunot was saved/)).toBeTruthy();
+    expect(await screen.findByText(/The bunutan changed before your bunot was saved/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Join Winter exchange." })).toBeTruthy();
     expect(getParticipantEvent).toHaveBeenCalledTimes(2);
   });
@@ -174,7 +180,7 @@ describe("ParticipantPage", () => {
     expect(await screen.findByText("Service unavailable")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Avery.*Pending/ })).toBeTruthy();
+      expect(screen.getByRole("button", { name: /Jhudiel.*Pending/ })).toBeTruthy();
     });
   });
 });
