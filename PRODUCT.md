@@ -16,7 +16,7 @@ Hosts organize gift exchanges for family, friends, classrooms, workplaces, and o
 
 ## Product Purpose
 
-Bunutan replaces drawing names from a box with a simple, private digital bunutan. Hosts create an event, add participants and optional rules, then share one invitation link. Participants choose their own names; each receives one server-assigned recipient and can revisit that result in the same browser. Success means the exchange is easy to set up, fair, and safe to share.
+Bunutan replaces drawing names from a box with a simple, private digital bunutan. Hosts create an event, add participants and optional rules, then share one invitation link. Participants choose their own names; each receives one server-assigned recipient and can revisit that result in the same browser. Success means the bunutan is easy to set up, fair, and safe to share.
 
 ## Positioning
 

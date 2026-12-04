@@ -576,7 +576,7 @@ export class FirestoreExchangeStore {
       const participantIds = new Set<string>();
       const participants = parsedInput.data.participants.map(({ id, name }) => {
         if (id && !oldParticipants.has(id)) {
-          throw new ValidationError("This participant list is out of date. Reload the exchange and try again.");
+          throw new ValidationError("This participant list is out of date. Reload the bunutan and try again.");
         }
         let participantId = id;
         if (!participantId) {

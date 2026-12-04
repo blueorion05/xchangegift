@@ -33,7 +33,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section aria-label="How the exchange works" className="exchange-rhythm page-width">
+        <section aria-label="How the bunutan works" className="exchange-rhythm page-width">
           <p>Set the rules</p>
           <span aria-hidden="true" className="exchange-rhythm__thread" />
           <p>Share one invitation</p>

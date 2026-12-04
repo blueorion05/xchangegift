@@ -148,7 +148,7 @@ describe("ParticipantPage", () => {
     expect(screen.queryByRole("button", { name: /Faith/ })).toBeNull();
   });
 
-  it("keeps new draws unavailable while the host has paused the exchange", async () => {
+  it("keeps new draws unavailable while the host has paused the bunutan", async () => {
     vi.mocked(getParticipantEvent).mockResolvedValue({ ...pendingEvent, drawOpen: false });
     renderParticipantPage();
 

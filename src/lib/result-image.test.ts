@@ -24,7 +24,7 @@ describe("createParticipantResultSvg", () => {
     expect(svg).toContain("Winter exchange");
     expect(svg).toContain("Morgan &amp; Alex &lt;3");
     expect(svg).toContain("Something handmade");
-    expect(svg).toContain("Keep it a secret until the exchange.");
+    expect(svg).toContain("Keep it a secret until the event.");
     expect(svg).toContain("made with love by ProjectOrion");
     expect(svg).not.toContain("Morgan & Alex <3");
   });

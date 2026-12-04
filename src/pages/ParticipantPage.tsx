@@ -202,14 +202,14 @@ export function ParticipantPage() {
     <div className="app-shell participant-shell">
       <PageHeader />
       <main className="participant-page page-width">
-        {loading ? <LoadingState label="Preparing the exchange" /> : null}
+        {loading ? <LoadingState label="Preparing the bunutan" /> : null}
 
         {!loading && invalid ? (
           <section className="invalid-state" aria-labelledby="invalid-title">
             <div className="invalid-state__seal" aria-hidden="true"><LockKeyhole size={22} /></div>
             <h1 id="invalid-title">This invitation can’t be opened.</h1>
             <p>
-              The link may be incorrect, or the host may have deleted the exchange. Ask the host to check the invitation.
+              The link may be incorrect, or the host may have deleted the bunutan. Ask the host to check the invitation.
             </p>
             <Link className="button button--secondary" to="/">Back to Bunutan</Link>
           </section>
@@ -219,7 +219,7 @@ export function ParticipantPage() {
           <section className="invalid-state" aria-labelledby="retry-title">
             <div className="invalid-state__seal" aria-hidden="true"><LockKeyhole size={22} /></div>
             <h1 id="retry-title">The invitation is still here.</h1>
-            <p role="alert">{error ?? "We couldn’t reach the exchange just now. Check your connection and try again."}</p>
+            <p role="alert">{error ?? "We couldn’t reach the bunutan just now. Check your connection and try again."}</p>
             <button
               className="button button--secondary"
               onClick={() => {
@@ -369,7 +369,7 @@ export function ParticipantPage() {
                   <p className="result-tag__label">Your gift goes to</p>
                   <p className="result-tag__name">{result.recipientName}</p>
                   {result.category ? <p className="result-tag__category">A little prompt · {result.category}</p> : null}
-                  <p className="result-tag__secret">Keep this one a secret until the exchange.</p>
+                  <p className="result-tag__secret">Keep this one a secret until the event.</p>
                   <button className="quiet-button result-tag__toggle" onClick={() => setShowResult(false)} type="button">
                     <EyeOff aria-hidden="true" size={16} /> Hide result
                   </button>

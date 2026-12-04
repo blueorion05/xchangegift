@@ -29,7 +29,7 @@ function NotFoundPage() {
     <>
       <main className="not-found page-width">
         <h1>That page isn’t here.</h1>
-        <p>Let’s get you back to the exchange.</p>
+        <p>Let’s get you back to the bunutan.</p>
         <Link className="button button--primary" to="/">Back to Bunutan</Link>
       </main>
       <SiteFooter />

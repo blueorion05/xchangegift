@@ -72,7 +72,7 @@ export function createParticipantResultSvg(result: ParticipantResultContext): st
   <path d="M330 260h540" stroke="#ded5d2" stroke-width="3"/>
   <text class="hand" x="600" y="${recipientStartY}" text-anchor="middle" font-size="112">${renderLines(recipientLines, 600, 112)}</text>
   ${category}
-  <text class="soft" x="600" y="${secretY}" text-anchor="middle" font-size="27">Keep it a secret until the exchange.</text>
+  <text class="soft" x="600" y="${secretY}" text-anchor="middle" font-size="27">Keep it a secret until the event.</text>
   <text class="soft" x="600" y="${eventY}" text-anchor="middle" font-size="24">${renderLines(eventLines, 600, 32)}</text>
   <text class="ink" x="600" y="${brandY}" text-anchor="middle" font-size="30" font-weight="700">Bunutan</text>
   <text class="soft" x="600" y="${creditY}" text-anchor="middle" font-size="22">made with love by ProjectOrion</text>
